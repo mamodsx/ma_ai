@@ -1,656 +1,807 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MAMods AI — مساعدك الذكي</title>
+<title>MAMods AI</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 :root{
-  /* ألوان الموقع الرسمي MAMods */
-  --green:#25D366;
-  --green-dark:#128C7E;
-  --green-glow:rgba(37,211,102,0.3);
-  --purple:#8B5CF6;
-  --purple-dark:#6D28D9;
-  --purple-glow:rgba(139,92,246,0.3);
-  --bg:#06060f;
-  --gold:#25D366;      /* alias قديم -> دلوقتي بيشاور على الأخضر */
-  --gold-lt:#5eeb95;
-  --cream:#f1f1f1;
-  --cream-dim:rgba(255,255,255,0.45);
-  --glass:rgba(255,255,255,0.06);
-  --glass-b:rgba(255,255,255,0.12);
-  --lg-blur:saturate(200%) blur(28px);
-  --lg-blur-ultra:saturate(220%) blur(40px);
+  --green:#25D366;--purple:#8B5CF6;
+  --bg:#04040e;--gold-lt:#5eeb95;--cream:#f1f1f1;
+  --cream-dim:rgba(255,255,255,0.42);
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
+  --spring-soft:cubic-bezier(0.25,0.46,0.45,0.94);
 }
 html,body{height:100%;overflow:hidden;}
 body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--cream);display:flex;flex-direction:column;}
 
-.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px);opacity:0.2;animation:orbDrift var(--t,20s) var(--d,0s) ease-in-out infinite alternate;}
-.orb1{width:600px;height:600px;background:var(--green);top:-150px;right:-100px;--t:25s;}
-.orb2{width:500px;height:500px;background:var(--purple);bottom:-150px;left:-100px;--t:30s;--d:5s;}
-.orb3{width:350px;height:350px;background:#06b6d4;top:45%;left:40%;--t:18s;--d:2s;}
-@keyframes orbDrift{0%{transform:translate(0,0) scale(1);}100%{transform:translate(30px,20px) scale(1.1);}}
+/* === BACKGROUND === */
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px);animation:orbDrift var(--t,20s) var(--d,0s) ease-in-out infinite alternate;}
+.orb1{width:700px;height:700px;background:radial-gradient(circle,rgba(37,211,102,0.25),transparent 70%);top:-200px;right:-150px;--t:28s;}
+.orb2{width:600px;height:600px;background:radial-gradient(circle,rgba(139,92,246,0.22),transparent 70%);bottom:-200px;left:-150px;--t:34s;--d:6s;}
+.orb3{width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,0.16),transparent 70%);top:40%;left:35%;--t:20s;--d:3s;}
+@keyframes orbDrift{0%{transform:translate(0,0) scale(1);}100%{transform:translate(40px,28px) scale(1.1);}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(37,211,102,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(37,211,102,0.025) 1px,transparent 1px);
+  background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent);
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent);}
 .ptcl-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
 .ptcl{position:absolute;border-radius:50%;background:var(--green);opacity:0;animation:rise var(--t,9s) var(--d,0s) infinite;}
-@keyframes rise{0%{opacity:0;transform:translateY(0) scale(1);}8%{opacity:var(--op,.2);}92%{opacity:var(--op,.2);}100%{opacity:0;transform:translateY(-110vh) scale(0.4);}}
-.cline{position:fixed;top:0;left:50%;width:1px;height:100%;z-index:0;pointer-events:none;background:linear-gradient(to bottom,transparent 0%,rgba(37,211,102,0.05) 25%,rgba(139,92,246,0.05) 75%,transparent 100%);}
+@keyframes rise{0%{opacity:0;transform:translateY(0);}8%{opacity:var(--op,.12);}92%{opacity:var(--op,.12);}100%{opacity:0;transform:translateY(-110vh);}}
 
-.navbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8000;height:62px;width:calc(100% - 40px);max-width:900px;display:flex;align-items:center;padding:0 24px;gap:12px;background:rgba(6,6,15,0.65);backdrop-filter:var(--lg-blur-ultra);-webkit-backdrop-filter:var(--lg-blur-ultra);border:1px solid rgba(255,255,255,0.16);border-radius:999px;box-shadow:0 8px 40px rgba(0,0,0,0.7),inset 0 1px 0 rgba(255,255,255,0.2);transition:transform .35s cubic-bezier(.25,.8,.25,1), opacity .3s ease;}
-.navbar::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.12) 0%,transparent 100%);border-radius:999px;pointer-events:none;}
-.navbar.nav-hidden{transform:translate(-50%,-130%);opacity:0;}
-.nav-title{font-family:'Inter',sans-serif;font-weight:800;font-size:clamp(.95rem,2vw,1.15rem);flex:1;display:flex;align-items:center;gap:8px;}
-.nav-title .brand-g{background:linear-gradient(135deg,var(--green),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.nav-status{display:flex;align-items:center;gap:6px;padding:5px 14px;border-radius:50px;background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.25);color:var(--gold-lt);font-size:.78rem;}
-.status-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:statusBlink 2s ease-in-out infinite;}
-@keyframes statusBlink{0%,100%{opacity:1;}50%{opacity:0.4;}}
-.model-badge{padding:4px 12px;border-radius:50px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.25);color:#c4b5fd;font-size:.7rem;font-family:monospace;white-space:nowrap;overflow:hidden;max-width:150px;text-overflow:ellipsis;}
+/* === LIQUID GLASS BASE === */
+/* Every glass surface uses these layers:
+   1. backdrop-filter blur (frosted)
+   2. semi-transparent background
+   3. top specular highlight (::before)
+   4. inner shine gradient (::after on containers)
+   5. border with brighter top edge
+*/
+.lg-surface{
+  backdrop-filter:saturate(280%) blur(40px);
+  -webkit-backdrop-filter:saturate(280%) blur(40px);
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.13);
+  border-top-color:rgba(255,255,255,0.32);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,0.2),
+    inset 0 -1px 0 rgba(0,0,0,0.12),
+    0 8px 32px rgba(0,0,0,0.45),
+    0 2px 8px rgba(0,0,0,0.3);
+  position:relative;overflow:hidden;
+}
+/* Specular highlight line at top */
+.lg-surface::before{
+  content:'';position:absolute;top:0;left:10%;right:10%;height:1px;
+  background:linear-gradient(to right,transparent,rgba(255,255,255,0.6) 30%,rgba(255,255,255,0.85) 50%,rgba(255,255,255,0.6) 70%,transparent);
+  pointer-events:none;z-index:5;border-radius:50%;
+}
 
-.key-btn{display:flex;align-items:center;gap:7px;padding:7px 16px;border-radius:50px;background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.3);color:var(--gold-lt);font-size:.8rem;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0;}
-.key-btn:hover{background:rgba(37,211,102,0.22);border-color:rgba(37,211,102,0.55);box-shadow:0 0 12px rgba(37,211,102,0.2);}
-.key-btn svg{width:15px;height:15px;fill:none;stroke:var(--gold-lt);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+/* === SPLASH === */
+.splash{position:fixed;inset:0;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(4,4,14,0.95);backdrop-filter:blur(30px);pointer-events:none;opacity:0;transition:opacity .3s ease;}
+.splash.show{opacity:1;pointer-events:auto;}
+.splash-flag{font-size:3rem;}
+.splash-lang{font-weight:800;font-size:1.5rem;background:linear-gradient(135deg,var(--green),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.splash-sub{color:var(--cream-dim);font-size:.9rem;}
+.splash-bar{width:150px;height:3px;border-radius:4px;background:rgba(255,255,255,0.08);overflow:hidden;}
+.splash-bar-fill{height:100%;width:0;background:linear-gradient(to right,var(--green),var(--purple));border-radius:4px;}
+.splash.show .splash-flag{animation:sIn .45s cubic-bezier(0.34,1.56,0.64,1) both;}
+.splash.show .splash-lang{animation:sIn .48s .07s cubic-bezier(0.34,1.56,0.64,1) both;}
+.splash.show .splash-sub{animation:sIn .48s .13s cubic-bezier(0.34,1.56,0.64,1) both;}
+.splash.show .splash-bar-fill{animation:sFill 1.1s .25s ease-out forwards;}
+@keyframes sIn{from{opacity:0;transform:translateY(18px) scale(.92);}to{opacity:1;transform:none;}}
+@keyframes sFill{from{width:0;}to{width:100%;}}
 
+/* === NAVBAR === */
+.navbar{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8000;
+  height:60px;width:calc(100% - 36px);max-width:900px;
+  display:flex;align-items:center;padding:0 18px;gap:9px;
+  border-radius:999px;
+  overflow:visible;
+  backdrop-filter:saturate(320%) blur(52px);
+  -webkit-backdrop-filter:saturate(320%) blur(52px);
+  background:rgba(6,6,18,0.55);
+  border:1px solid rgba(255,255,255,0.14);
+  border-top-color:rgba(255,255,255,0.3);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,0.18),
+    inset 0 -1px 0 rgba(0,0,0,0.18),
+    0 16px 48px rgba(0,0,0,0.6),
+    0 4px 12px rgba(0,0,0,0.4);
+  overflow:visible;
+  transition:transform .5s var(--spring-soft),opacity .35s ease;
+}
+.navbar::before{
+  content:'';position:absolute;top:0;left:12%;right:12%;height:1px;
+  background:linear-gradient(to right,transparent,rgba(255,255,255,0.65) 40%,rgba(255,255,255,0.85) 50%,rgba(255,255,255,0.65) 60%,transparent);
+  border-radius:50%;pointer-events:none;z-index:5;
+}
+.navbar.nav-hidden{transform:translate(-50%,-140%);opacity:0;}
+.nav-title{font-weight:800;font-size:clamp(.85rem,1.7vw,1rem);flex:1;display:flex;align-items:center;gap:7px;}
+.brand-g{background:linear-gradient(135deg,var(--green),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.nav-status{
+  display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:50px;
+  background:rgba(37,211,102,0.08);
+  border:1px solid rgba(37,211,102,0.18);border-top-color:rgba(37,211,102,0.32);
+  box-shadow:inset 0 1px 0 rgba(37,211,102,0.1);
+  color:var(--gold-lt);font-size:.73rem;
+  backdrop-filter:blur(8px);
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+.model-badge{
+  padding:3px 10px;border-radius:50px;
+  background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.18);
+  color:#c4b5fd;font-size:.66rem;font-family:monospace;
+  white-space:nowrap;overflow:hidden;max-width:130px;text-overflow:ellipsis;
+}
+
+/* === GLASS PILL BUTTONS === */
+.gpill{
+  display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:50px;
+  backdrop-filter:saturate(200%) blur(20px);-webkit-backdrop-filter:saturate(200%) blur(20px);
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.13);border-top-color:rgba(255,255,255,0.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 4px 12px rgba(0,0,0,0.3);
+  color:var(--cream-dim);font-size:.77rem;font-family:'Inter',sans-serif;font-weight:600;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:all .22s var(--spring-soft);
+  position:relative;overflow:hidden;
+}
+.gpill::before{
+  content:'';position:absolute;top:0;left:18%;right:18%;height:1px;
+  background:linear-gradient(to right,transparent,rgba(255,255,255,0.5),transparent);
+  pointer-events:none;
+}
+.gpill:hover{background:rgba(255,255,255,0.13);border-top-color:rgba(255,255,255,0.45);transform:translateY(-1px) scale(1.02);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18),0 8px 20px rgba(0,0,0,0.4);}
+.gpill:active{transform:scale(0.96);transition-duration:.08s;}
+.gpill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+
+.key-btn{color:var(--gold-lt)!important;background:rgba(37,211,102,0.08)!important;border-color:rgba(37,211,102,0.16)!important;border-top-color:rgba(37,211,102,0.3)!important;}
+.key-btn:hover{background:rgba(37,211,102,0.15)!important;}
+
+/* === LANGUAGE DROPDOWN === */
+.lang-btn{color:#c4b5fd!important;background:rgba(139,92,246,0.08)!important;border-color:rgba(139,92,246,0.18)!important;border-top-color:rgba(139,92,246,0.32)!important;position:relative;user-select:none;}
+.lang-btn:hover{background:rgba(139,92,246,0.15)!important;}
+.lang-chevron{width:11px;height:11px;stroke:#c4b5fd;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--spring);}
+#langBtn.open .lang-chevron{transform:rotate(180deg);}
+
+.lang-dropdown{
+  position:fixed;top:80px;right:20px;min-width:168px;
+  backdrop-filter:saturate(280%) blur(44px);-webkit-backdrop-filter:saturate(280%) blur(44px);
+  background:rgba(6,6,20,0.92);
+  border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.3);
+  border-radius:18px;overflow:hidden;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.16),0 24px 56px rgba(0,0,0,0.75),0 8px 24px rgba(0,0,0,0.5);
+  z-index:99999;opacity:0;transform:translateY(-10px) scale(.95);pointer-events:none;
+  transition:opacity .22s ease,transform .28s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lang-dropdown.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+.lang-option{display:flex;align-items:center;gap:9px;padding:10px 14px;cursor:pointer;font-size:.84rem;font-family:'Inter',sans-serif;color:var(--cream-dim);transition:background .15s,color .15s;position:relative;}
+.lang-option::after{content:'';position:absolute;bottom:0;left:12px;right:12px;height:1px;background:rgba(255,255,255,0.05);}
+.lang-option:last-child::after{display:none;}
+.lang-option:hover{background:rgba(255,255,255,0.08);color:#e9d5ff;}
+.lang-option.active{color:#c4b5fd;background:rgba(139,92,246,0.14);}
+.opt-flag{font-size:1rem;width:20px;text-align:center;}
+.opt-check{margin-left:auto;width:13px;height:13px;stroke:#a78bfa;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .18s;}
+.lang-option.active .opt-check{opacity:1;}
+
+/* === CHAT AREA === */
 .app{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;max-width:820px;width:100%;margin:0 auto;padding:88px 16px 0;min-height:0;}
 .messages{flex:1;min-height:0;overflow-y:auto;padding-bottom:160px;padding-top:10px;overscroll-behavior:contain;}
-.messages::-webkit-scrollbar{width:4px;}
-.messages::-webkit-scrollbar-track{background:transparent;}
+.messages::-webkit-scrollbar{width:3px;}
 .messages::-webkit-scrollbar-thumb{background:rgba(37,211,102,0.2);border-radius:4px;}
 
-.msg-row{display:flex;gap:10px;margin-bottom:14px;animation:msgIn .35s cubic-bezier(.25,.8,.25,1) both;}
+/* === MESSAGE BUBBLES === */
+.msg-row{display:flex;gap:9px;margin-bottom:12px;}
 .msg-row.user{justify-content:flex-start;}
 .msg-row.ai{justify-content:flex-end;}
-.msg-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-top:2px;overflow:hidden;}
-.msg-avatar.user-av{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);}
-.msg-avatar.ai-av{background:linear-gradient(135deg,rgba(37,211,102,0.22),rgba(139,92,246,0.12));border:1px solid rgba(37,211,102,0.35);box-shadow:0 0 16px rgba(37,211,102,0.2);display:flex;align-items:center;justify-content:center;}
-.msg-bubble{max-width:75%;padding:13px 17px;border-radius:18px;font-size:.97rem;line-height:1.85;direction:rtl;text-align:right;white-space:pre-wrap;word-break:break-word;position:relative;}
-.msg-bubble.user-b{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);border-radius:22px;box-shadow:0 4px 20px rgba(0,0,0,0.35);}
-.msg-bubble.ai-b{background:linear-gradient(135deg,rgba(37,211,102,0.12) 0%,rgba(139,92,246,0.08) 100%);border:1px solid rgba(37,211,102,0.28);border-radius:22px;box-shadow:0 4px 24px rgba(0,0,0,0.4);}
-.msg-bubble.ai-b::before{content:'';position:absolute;top:-1px;right:0;left:0;height:2px;background:linear-gradient(to left,transparent,rgba(37,211,102,0.5),transparent);border-radius:18px 18px 0 0;}
-@keyframes msgIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
 
-.msg-bubble.ai-b a{color:var(--gold-lt);text-decoration:underline;text-underline-offset:3px;font-weight:600;}
+.msg-avatar{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.95rem;margin-top:3px;
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.13);border-top-color:rgba(255,255,255,0.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.1),0 2px 8px rgba(0,0,0,0.35);}
+.msg-avatar.user-av{background:rgba(255,255,255,0.07);}
+.msg-avatar.ai-av{background:linear-gradient(160deg,rgba(37,211,102,0.18),rgba(139,92,246,0.1));border-color:rgba(37,211,102,0.25);border-top-color:rgba(37,211,102,0.42);box-shadow:inset 0 1px 0 rgba(37,211,102,0.18),0 0 14px rgba(37,211,102,0.15),0 2px 8px rgba(0,0,0,0.35);}
 
-.typing-dots{display:flex;gap:5px;align-items:center;padding:4px 0;}
-.typing-dots span{width:8px;height:8px;border-radius:50%;background:var(--green);opacity:0.6;animation:bounce 1.2s ease-in-out infinite;}
-.typing-dots span:nth-child(2){animation-delay:.2s;}
-.typing-dots span:nth-child(3){animation-delay:.4s;}
-@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:0.5;}30%{transform:translateY(-6px);opacity:1;}}
+.msg-bubble{
+  max-width:76%;padding:12px 16px;
+  font-size:.95rem;line-height:1.85;
+  white-space:pre-wrap;word-break:break-word;
+  border-radius:20px;position:relative;overflow:hidden;
+}
+/* specular on every bubble */
+.msg-bubble::before{
+  content:'';position:absolute;top:0;left:12%;right:12%;height:1px;
+  background:linear-gradient(to right,transparent,rgba(255,255,255,0.45) 40%,rgba(255,255,255,0.6) 50%,rgba(255,255,255,0.45) 60%,transparent);
+  border-radius:50%;z-index:3;pointer-events:none;
+}
+.user-b{
+  backdrop-filter:saturate(200%) blur(28px);-webkit-backdrop-filter:saturate(200%) blur(28px);
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.13);border-top-color:rgba(255,255,255,0.26);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.14),0 4px 20px rgba(0,0,0,0.4);
+}
+.ai-b{
+  backdrop-filter:saturate(220%) blur(32px);-webkit-backdrop-filter:saturate(220%) blur(32px);
+  background:linear-gradient(160deg,rgba(37,211,102,0.1) 0%,rgba(8,8,22,0.6) 55%,rgba(139,92,246,0.07) 100%);
+  border:1px solid rgba(37,211,102,0.2);border-top-color:rgba(37,211,102,0.4);
+  box-shadow:inset 0 1.5px 0 rgba(37,211,102,0.2),0 4px 24px rgba(0,0,0,0.45);
+}
+.ai-b::before{background:linear-gradient(to right,transparent,rgba(37,211,102,0.55) 30%,rgba(255,255,255,0.35) 50%,rgba(37,211,102,0.55) 70%,transparent);}
+.ai-b a{color:var(--gold-lt);text-decoration:underline;text-underline-offset:3px;font-weight:600;}
+.lang-ar{direction:rtl;text-align:right;}
+.lang-en{direction:ltr;text-align:left;}
 
-.retry-status{text-align:center;color:var(--gold-lt);font-size:.82rem;padding:8px 16px;border-radius:12px;background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.2);margin-bottom:8px;}
-.error-msg{text-align:center;color:#f87171;font-size:.88rem;padding:10px 16px;border-radius:12px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);margin-bottom:12px;}
+/* typing dots */
+.typing-dots{display:flex;gap:4px;align-items:center;padding:3px 0;}
+.typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--green);opacity:0.45;animation:tdot 1.2s ease-in-out infinite;}
+.typing-dots span:nth-child(2){animation-delay:.18s;}
+.typing-dots span:nth-child(3){animation-delay:.36s;}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.4;}30%{transform:translateY(-7px);opacity:1;}}
 
-.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:160px;animation:fadeIn .7s both;}
-
-/* ─── ROBOT HERO (center stage, empty state) ─── */
-.robot-stage{width:150px;height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:26px;position:relative;animation:roboFloatBig 3.4s ease-in-out infinite;}
-.robot-stage::after{content:'';position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(circle,rgba(37,211,102,0.25),transparent 70%);filter:blur(18px);z-index:-1;animation:glowBreathe 3.4s ease-in-out infinite;}
-@keyframes roboFloatBig{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
-@keyframes glowBreathe{0%,100%{opacity:0.6;}50%{opacity:1;}}
-
-/* ─── ROBOT FLOATING (persistent, top of chat) ─── */
-.robo-fab{position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:6500;width:60px;height:60px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .35s cubic-bezier(.25,.8,.25,1), opacity .3s ease;animation:roboFloatSmall 3.4s ease-in-out infinite;}
-.robo-fab::after{content:'';position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(37,211,102,0.3),transparent 70%);filter:blur(14px);z-index:-1;animation:glowBreathe 3.4s ease-in-out infinite;}
-.robo-fab.robo-hidden{transform:translate(-50%,-140%);opacity:0;}
-@keyframes roboFloatSmall{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,-8px);}}
-.robo-fab.robo-hidden{animation:none;}
-
+/* === EMPTY STATE === */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:160px;}
+.robot-stage{width:130px;height:130px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;position:relative;animation:roboFloat 3.4s ease-in-out infinite;}
+.robot-stage::after{content:'';position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,rgba(37,211,102,0.2),transparent 70%);filter:blur(18px);z-index:-1;animation:glowPulse 3.4s ease-in-out infinite;}
+@keyframes roboFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-11px);}}
+@keyframes glowPulse{0%,100%{opacity:.5;}50%{opacity:1;}}
 .robo-eye-g{animation:blink 4s ease-in-out infinite;}
-@keyframes blink{0%,90%,100%{transform:scaleY(1);}95%{transform:scaleY(0.1);}}
-.robo-antenna-g{animation:antennaBob 2s ease-in-out infinite;}
-@keyframes antennaBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
-.robo-signal-g{animation:signalPulseG 1.5s ease-in-out infinite;}
-@keyframes signalPulseG{0%,100%{opacity:1;}50%{opacity:0.3;}}
-.robo-mouth-g{animation:mouthTalkG 1.8s ease-in-out infinite;}
-@keyframes mouthTalkG{0%,100%{d:path("M 14 26 Q 18 28 22 26");}50%{d:path("M 14 25 Q 18 30 22 25");}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1);}95%{transform:scaleY(0.08);}}
+.robo-antenna-g{animation:antBob 2s ease-in-out infinite;}
+@keyframes antBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
+.robo-signal-g{animation:sigPulse 1.5s ease-in-out infinite;}
+@keyframes sigPulse{0%,100%{opacity:1;}50%{opacity:.2;}}
+.robo-mouth-g{animation:mTalk 1.8s ease-in-out infinite;}
+@keyframes mTalk{0%,100%{d:path("M 14 26 Q 18 28 22 26");}50%{d:path("M 14 25 Q 18 30 22 25");}}
 
-.empty-title{font-family:'Inter',sans-serif;font-weight:800;font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:10px;text-align:center;}
-.empty-title .brand-g{background:linear-gradient(135deg,var(--green),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.empty-sub{color:var(--cream-dim);font-size:1.05rem;text-align:center;max-width:420px;line-height:2;margin-bottom:10px;}
-.empty-stats{display:flex;align-items:center;gap:8px;margin-bottom:32px;padding:5px 18px;border-radius:50px;background:rgba(37,211,102,0.07);border:1px solid rgba(37,211,102,0.18);color:var(--gold-lt);font-size:.82rem;}
-.empty-stats span.sep{opacity:.35;}
-.suggestions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:660px;}
-.chip{padding:8px 16px;border-radius:50px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#c8c0b0;font-size:.85rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;}
-.chip:hover{background:rgba(37,211,102,0.15);border-color:rgba(37,211,102,0.4);transform:translateY(-2px);}
+.empty-title{font-weight:800;font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:9px;text-align:center;}
+.empty-sub{color:var(--cream-dim);font-size:.98rem;text-align:center;max-width:400px;line-height:2;margin-bottom:10px;}
+.empty-stats{
+  display:flex;align-items:center;gap:8px;margin-bottom:26px;
+  padding:5px 16px;border-radius:50px;
+  backdrop-filter:blur(20px);background:rgba(37,211,102,0.07);
+  border:1px solid rgba(37,211,102,0.15);border-top-color:rgba(37,211,102,0.28);
+  box-shadow:inset 0 1px 0 rgba(37,211,102,0.1);
+  color:var(--gold-lt);font-size:.78rem;
+}
+.empty-stats span.sep{opacity:.3;}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px;}
+.chip{
+  padding:7px 15px;border-radius:50px;
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  background:rgba(255,255,255,0.055);
+  border:1px solid rgba(255,255,255,0.1);border-top-color:rgba(255,255,255,0.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08),0 3px 10px rgba(0,0,0,0.3);
+  color:rgba(200,192,176,0.9);font-size:.82rem;cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:all .28s var(--spring);position:relative;overflow:hidden;
+}
+.chip::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,0.35),transparent);}
+.chip:hover{background:rgba(37,211,102,0.12);border-color:rgba(37,211,102,0.22);border-top-color:rgba(37,211,102,0.42);color:#e8f5ee;transform:translateY(-3px) scale(1.03);box-shadow:inset 0 1px 0 rgba(37,211,102,0.18),0 8px 20px rgba(0,0,0,0.4),0 0 14px rgba(37,211,102,0.07);}
+.chip:active{transform:scale(0.97);transition-duration:.08s;}
 
-.input-bar{position:fixed;bottom:0;left:0;right:0;z-index:7000;padding:12px 16px 18px;background:linear-gradient(to top,rgba(6,6,15,0.98) 70%,transparent);}
-.input-inner{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;background:rgba(18,18,30,0.75);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);border:1px solid rgba(37,211,102,0.22);border-radius:28px;padding:10px 10px 10px 14px;box-shadow:0 8px 40px rgba(0,0,0,0.7);position:relative;overflow:hidden;}
-.input-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to left,transparent,rgba(37,211,102,0.4),transparent);}
-#chatInput{flex:1;background:transparent;border:none;outline:none;color:var(--cream);font-size:.97rem;font-family:'Inter',sans-serif;line-height:1.75;direction:rtl;text-align:right;resize:none;max-height:140px;overflow-y:auto;padding-top:4px;}
-#chatInput::placeholder{color:rgba(168,152,128,0.6);}
+/* === INPUT BAR === */
+.input-bar{position:fixed;bottom:0;left:0;right:0;z-index:7000;padding:10px 14px 16px;background:linear-gradient(to top,rgba(4,4,14,0.97) 60%,rgba(4,4,14,0.5) 85%,transparent);}
+.input-inner{
+  max-width:820px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;
+  backdrop-filter:saturate(300%) blur(52px);-webkit-backdrop-filter:saturate(300%) blur(52px);
+  background:rgba(10,10,26,0.7);
+  border:1px solid rgba(37,211,102,0.18);border-top-color:rgba(37,211,102,0.36);
+  border-radius:26px;padding:9px 9px 9px 14px;
+  box-shadow:inset 0 1.5px 0 rgba(37,211,102,0.16),inset 0 -1px 0 rgba(0,0,0,0.15),0 16px 48px rgba(0,0,0,0.65);
+  position:relative;overflow:hidden;transition:border-color .22s,box-shadow .22s;
+}
+.input-inner::before{content:'';position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(to right,transparent,rgba(37,211,102,0.45) 30%,rgba(255,255,255,0.25) 50%,rgba(37,211,102,0.45) 70%,transparent);pointer-events:none;}
+.input-inner:focus-within{border-color:rgba(37,211,102,0.32);border-top-color:rgba(37,211,102,0.55);box-shadow:inset 0 1.5px 0 rgba(37,211,102,0.24),0 0 40px rgba(37,211,102,0.06),0 16px 48px rgba(0,0,0,0.65);}
+#chatInput{flex:1;background:transparent;border:none;outline:none;color:var(--cream);font-size:.95rem;font-family:'Inter',sans-serif;line-height:1.75;resize:none;max-height:140px;overflow-y:auto;padding-top:4px;}
+#chatInput::placeholder{color:rgba(168,152,128,0.5);}
 
-.send-btn{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:rgba(37,211,102,0.18);border:1px solid rgba(37,211,102,0.35);color:var(--gold-lt);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(37,211,102,0.15);}
-.send-btn:hover:not(:disabled){background:rgba(37,211,102,0.3);transform:scale(1.08);}
-.send-btn:disabled{opacity:.35;cursor:not-allowed;}
+.ibtn{width:42px;height:42px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .22s var(--spring);position:relative;overflow:hidden;}
+.ibtn::before{content:'';position:absolute;top:0;left:18%;right:18%;height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,0.4),transparent);}
+.send-btn{background:rgba(37,211,102,0.14);border:1px solid rgba(37,211,102,0.26);border-top-color:rgba(37,211,102,0.48);color:var(--gold-lt);font-size:1rem;box-shadow:inset 0 1px 0 rgba(37,211,102,0.18),0 4px 14px rgba(0,0,0,0.4);backdrop-filter:blur(12px);}
+.send-btn:hover:not(:disabled){background:rgba(37,211,102,0.24);transform:scale(1.1) translateY(-1px);box-shadow:inset 0 1px 0 rgba(37,211,102,0.28),0 8px 20px rgba(0,0,0,0.5),0 0 16px rgba(37,211,102,0.14);}
+.send-btn:active:not(:disabled){transform:scale(0.94);transition-duration:.07s;}
+.send-btn:disabled{opacity:.28;cursor:not-allowed;}
+.trash-btn{background:rgba(239,68,68,0.09);border:1px solid rgba(239,68,68,0.2);border-top-color:rgba(239,68,68,0.36);color:#ef4444;box-shadow:inset 0 1px 0 rgba(239,68,68,0.12),0 4px 14px rgba(0,0,0,0.35);backdrop-filter:blur(12px);}
+.trash-btn:hover{background:rgba(239,68,68,0.2);transform:scale(1.08) translateY(-1px);box-shadow:inset 0 1px 0 rgba(239,68,68,0.2),0 8px 20px rgba(0,0,0,0.45);}
+.trash-btn:active{transform:scale(0.94);transition-duration:.07s;}
+.trash-btn svg{width:17px;height:17px;fill:none;stroke:#ef4444;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.input-hint{text-align:center;color:var(--cream-dim);font-size:.69rem;margin-top:6px;opacity:.4;}
 
-.trash-btn{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#ef4444;font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(239,68,68,0.1);}
-.trash-btn:hover{background:rgba(239,68,68,0.28);border-color:rgba(239,68,68,0.6);transform:scale(1.08);box-shadow:0 4px 20px rgba(239,68,68,0.3);}
-.trash-btn svg{width:18px;height:18px;fill:none;stroke:#ef4444;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+/* === STATUS MSGS === */
+.retry-status{text-align:center;color:var(--gold-lt);font-size:.79rem;padding:7px 14px;border-radius:12px;margin-bottom:8px;background:rgba(37,211,102,0.07);border:1px solid rgba(37,211,102,0.16);backdrop-filter:blur(12px);}
+.error-msg{text-align:center;color:#f87171;font-size:.85rem;padding:9px 14px;border-radius:12px;margin-bottom:10px;background:rgba(248,113,113,0.07);border:1px solid rgba(248,113,113,0.16);backdrop-filter:blur(12px);}
 
-.input-hint{text-align:center;color:var(--cream-dim);font-size:.72rem;margin-top:7px;opacity:.5;}
-
-/* ─── زرار الرجوع لأول الشات (floating scroll-to-top) ─── */
-.scroll-top-btn{position:fixed;left:20px;bottom:130px;z-index:6800;width:48px;height:48px;border-radius:50%;background:rgba(18,18,30,0.7);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);border:1px solid rgba(37,211,102,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,0.5);transition:opacity .3s ease, transform .3s cubic-bezier(.25,.8,.25,1);opacity:0;pointer-events:none;transform:translateY(10px) scale(0.9);}
-.scroll-top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0) scale(1);}
-.scroll-top-btn:hover{background:rgba(37,211,102,0.18);border-color:rgba(37,211,102,0.55);transform:translateY(-2px) scale(1.05);}
-.scroll-top-btn svg{width:20px;height:20px;stroke:var(--gold-lt);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
-
-/* ─── MODAL: مفتاح API (liquid glass، نص الشاشة، بدون خلفية كاملة) ─── */
-.modal-overlay{position:fixed;inset:0;z-index:99998;background:transparent;display:none;align-items:center;justify-content:center;pointer-events:none;}
-.modal-overlay.show{display:flex;pointer-events:auto;}
+/* === MODALS === */
+.modal-overlay{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.42);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
 
 .key-modal-box{
-  background:rgba(255,255,255,0.10);
-  backdrop-filter:saturate(220%) blur(38px);
-  -webkit-backdrop-filter:saturate(220%) blur(38px);
-  border:1px solid rgba(255,255,255,0.22);
-  border-radius:28px;padding:34px 28px;max-width:380px;width:90%;text-align:center;
+  backdrop-filter:saturate(320%) blur(56px);-webkit-backdrop-filter:saturate(320%) blur(56px);
+  background:rgba(8,8,24,0.75);
+  border:1px solid rgba(255,255,255,0.16);border-top-color:rgba(255,255,255,0.34);
+  border-radius:30px;padding:32px 26px;max-width:370px;width:90%;text-align:center;
   position:relative;overflow:hidden;
-  box-shadow:0 25px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
-  animation:modalPop .35s cubic-bezier(.25,.8,.25,1) both;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,0.18),inset 0 -1px 0 rgba(0,0,0,0.2),0 40px 80px rgba(0,0,0,0.7),0 0 60px rgba(37,211,102,0.05);
 }
-@keyframes modalPop{from{opacity:0;transform:scale(.92) translateY(14px);}to{opacity:1;transform:scale(1) translateY(0);}}
-.key-modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to left,transparent,rgba(37,211,102,0.7),rgba(139,92,246,0.7),transparent);}
-.key-modal-box::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,0.14),transparent 50%);pointer-events:none;}
-
-.modal-icon{font-size:2.1rem;margin-bottom:12px;}
-.km-logo{font-family:'Inter',sans-serif;font-weight:900;font-size:1.5rem;margin-bottom:8px;}
-.km-logo .brand-g{background:linear-gradient(135deg,var(--green),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.km-sub{color:var(--cream-dim);font-size:.85rem;margin-bottom:18px;}
-.km-divider{width:100px;height:1px;background:linear-gradient(to right,transparent,rgba(37,211,102,0.5),transparent);margin:0 auto 18px;}
-.km-text{color:#d8d4cc;font-size:.88rem;margin-bottom:16px;line-height:1.85;}
+.key-modal-box::before{content:'';position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,0.6) 25%,rgba(255,255,255,0.8) 50%,rgba(255,255,255,0.6) 75%,transparent);pointer-events:none;}
+.key-modal-box::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;border-radius:30px;}
+.km-accent{position:absolute;top:0;left:18%;right:18%;height:2px;background:linear-gradient(to right,transparent,rgba(37,211,102,0.7),rgba(139,92,246,0.7),transparent);border-radius:0 0 4px 4px;}
+.km-logo{font-weight:900;font-size:1.4rem;margin-bottom:7px;position:relative;z-index:2;}
+.km-sub{color:var(--cream-dim);font-size:.82rem;margin-bottom:15px;position:relative;z-index:2;}
+.km-divider{width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,0.2),transparent);margin:0 auto 15px;}
+.km-text{color:rgba(220,216,208,0.9);font-size:.85rem;margin-bottom:13px;line-height:1.85;position:relative;z-index:2;}
 .km-text a{color:var(--gold-lt);text-decoration:underline;text-underline-offset:3px;font-weight:600;}
-#keyInput{width:100%;padding:12px 18px;border-radius:50px;background:rgba(255,255,255,0.09);border:1px solid rgba(37,211,102,0.32);color:#fff;font-size:.92rem;font-family:'Inter',sans-serif;outline:none;text-align:center;direction:ltr;margin-bottom:12px;}
-#keyInput::placeholder{color:rgba(255,255,255,0.35);}
-#keyError{color:#f87171;font-size:.8rem;margin-bottom:10px;display:none;}
-.km-submit{width:100%;padding:12px;border-radius:50px;background:linear-gradient(135deg,rgba(37,211,102,0.32),rgba(139,92,246,0.28));border:1px solid rgba(37,211,102,0.45);color:#fff;font-size:.95rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
-.km-submit:hover{background:linear-gradient(135deg,rgba(37,211,102,0.5),rgba(139,92,246,0.42));transform:translateY(-1px);}
-.km-hint{color:var(--cream-dim);font-size:.72rem;margin-top:14px;opacity:.7;}
+#keyInput{width:100%;padding:11px 16px;border-radius:50px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);border-top-color:rgba(255,255,255,0.24);box-shadow:inset 0 2px 6px rgba(0,0,0,0.25);color:#fff;font-size:.9rem;font-family:'Inter',sans-serif;outline:none;text-align:center;direction:ltr;margin-bottom:11px;backdrop-filter:blur(12px);transition:all .22s;position:relative;z-index:2;}
+#keyInput:focus{border-color:rgba(37,211,102,0.32);border-top-color:rgba(37,211,102,0.52);box-shadow:inset 0 1px 0 rgba(37,211,102,0.12),0 0 18px rgba(37,211,102,0.07);}
+#keyInput::placeholder{color:rgba(255,255,255,0.28);}
+#keyError{color:#f87171;font-size:.77rem;margin-bottom:9px;display:none;position:relative;z-index:2;}
+.km-submit{width:100%;padding:11px;border-radius:50px;background:linear-gradient(160deg,rgba(37,211,102,0.25),rgba(139,92,246,0.2));border:1px solid rgba(37,211,102,0.32);border-top-color:rgba(255,255,255,0.2);box-shadow:inset 0 1px 0 rgba(255,255,255,0.15),0 8px 24px rgba(0,0,0,0.45),0 0 18px rgba(37,211,102,0.08);color:#fff;font-size:.92rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .25s var(--spring);position:relative;z-index:2;backdrop-filter:blur(12px);}
+.km-submit:hover{background:linear-gradient(160deg,rgba(37,211,102,0.36),rgba(139,92,246,0.3));transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 12px 32px rgba(0,0,0,0.5),0 0 26px rgba(37,211,102,0.12);}
+.km-submit:active{transform:scale(0.97);transition-duration:.08s;}
+.km-hint{color:var(--cream-dim);font-size:.69rem;margin-top:11px;opacity:.55;position:relative;z-index:2;}
 
-/* ─── CONFIRM MODAL (مسح المحادثة) — نفس ستايل liquid glass ─── */
 .confirm-box{
-  background:rgba(255,255,255,0.10);backdrop-filter:saturate(220%) blur(38px);-webkit-backdrop-filter:saturate(220%) blur(38px);
-  border:1px solid rgba(239,68,68,0.35);border-radius:24px;padding:32px 28px;max-width:340px;width:90%;text-align:center;
-  position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.55);
-  animation:modalPop .3s cubic-bezier(.25,.8,.25,1) both;
+  backdrop-filter:saturate(280%) blur(48px);-webkit-backdrop-filter:saturate(280%) blur(48px);
+  background:rgba(8,8,24,0.78);
+  border:1px solid rgba(239,68,68,0.25);border-top-color:rgba(239,68,68,0.48);
+  border-radius:28px;padding:30px 24px;max-width:330px;width:90%;text-align:center;
+  position:relative;overflow:hidden;
+  box-shadow:inset 0 2px 0 rgba(239,68,68,0.16),0 32px 72px rgba(0,0,0,0.7),0 0 36px rgba(239,68,68,0.05);
 }
-.confirm-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to left,transparent,rgba(239,68,68,0.6),transparent);}
-.modal-title{font-family:'Inter',sans-serif;font-weight:800;font-size:1.25rem;color:#f87171;margin-bottom:8px;}
-.modal-sub{color:var(--cream-dim);font-size:.9rem;margin-bottom:24px;line-height:1.7;}
-.modal-btns{display:flex;gap:10px;justify-content:center;}
-.modal-btn{padding:10px 24px;border-radius:50px;font-size:.9rem;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;transition:all .2s;border:1px solid;}
-.modal-btn.cancel{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.15);color:var(--cream-dim);}
-.modal-btn.cancel:hover{background:rgba(255,255,255,0.12);}
-.modal-btn.confirm{background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.5);color:#f87171;}
-.modal-btn.confirm:hover{background:rgba(239,68,68,0.35);}
+.confirm-box::before{content:'';position:absolute;top:0;left:14%;right:14%;height:1px;background:linear-gradient(to right,transparent,rgba(239,68,68,0.5),rgba(255,255,255,0.28),rgba(239,68,68,0.5),transparent);pointer-events:none;}
+.confirm-box::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,0.07) 0%,transparent 50%);pointer-events:none;border-radius:28px;}
+.modal-title{font-weight:800;font-size:1.18rem;color:#f87171;margin-bottom:7px;position:relative;z-index:2;}
+.modal-sub{color:var(--cream-dim);font-size:.87rem;margin-bottom:22px;line-height:1.7;position:relative;z-index:2;}
+.modal-btns{display:flex;gap:9px;justify-content:center;position:relative;z-index:2;}
+.modal-btn{padding:9px 22px;border-radius:50px;font-size:.87rem;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;transition:all .22s var(--spring);border:1px solid;backdrop-filter:blur(12px);}
+.modal-btn.cancel{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.13);border-top-color:rgba(255,255,255,0.22);color:var(--cream-dim);box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);}
+.modal-btn.cancel:hover{background:rgba(255,255,255,0.11);transform:translateY(-1px);}
+.modal-btn.confirm{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.34);border-top-color:rgba(239,68,68,0.52);color:#f87171;box-shadow:inset 0 1px 0 rgba(239,68,68,0.16);}
+.modal-btn.confirm:hover{background:rgba(239,68,68,0.26);transform:translateY(-1px);}
+.modal-btn:active{transform:scale(0.95);transition-duration:.07s;}
 
-@keyframes fadeIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+/* === ROBO FAB === */
+.robo-fab{position:fixed;top:86px;left:50%;transform:translate(-50%,-160%);opacity:0;pointer-events:none;z-index:6500;width:56px;height:56px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .45s var(--spring),opacity .3s ease;}
+.robo-fab::after{content:'';position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,rgba(37,211,102,0.25),transparent 70%);filter:blur(16px);z-index:-1;}
+.robo-fab.robo-visible{transform:translate(-50%,0);opacity:1;pointer-events:auto;animation:roboFloat 3.4s ease-in-out infinite;}
+.robo-fab.robo-visible::after{animation:glowPulse 3.4s ease-in-out infinite;}
+.robo-fab.robo-hidden{transform:translate(-50%,-160%);opacity:0;pointer-events:none;animation:none;}
 
+.scroll-top-btn{position:fixed;left:18px;bottom:126px;z-index:6800;width:44px;height:44px;border-radius:50%;backdrop-filter:saturate(200%) blur(28px);-webkit-backdrop-filter:saturate(200%) blur(28px);background:rgba(8,8,24,0.65);border:1px solid rgba(37,211,102,0.2);border-top-color:rgba(37,211,102,0.38);box-shadow:inset 0 1px 0 rgba(37,211,102,0.14),0 8px 24px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .3s,transform .35s var(--spring);opacity:0;pointer-events:none;transform:translateY(14px) scale(0.85);}
+.scroll-top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0) scale(1);}
+.scroll-top-btn:hover{background:rgba(37,211,102,0.14);transform:translateY(-2px) scale(1.06);}
+.scroll-top-btn svg{width:18px;height:18px;stroke:var(--gold-lt);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+
+/* === MODAL ANIMATION === */
+.modal-overlay.show .key-modal-box,
+.modal-overlay.show .confirm-box{animation:sheetUp .44s var(--spring) both;}
+@keyframes sheetUp{from{opacity:0;transform:scale(.87) translateY(26px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+/* === MSG ANIMATION === */
+@keyframes msgIn{from{opacity:0;transform:translateY(18px) scale(0.9);}40%{opacity:1;transform:translateY(-3px) scale(1.02);}70%{transform:translateY(1px) scale(0.99);}to{opacity:1;transform:translateY(0) scale(1);}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* === RESPONSIVE === */
 @media(max-width:600px){
-  .navbar{width:calc(100% - 24px);top:10px;}
-  .msg-bubble{max-width:88%;}
-  .empty-title{font-size:1.6rem;}
+  .navbar{width:calc(100% - 22px);top:10px;padding:0 12px;gap:6px;}
+  .msg-bubble{max-width:89%;}
+  .empty-title{font-size:1.45rem;}
   .model-badge{display:none;}
-  .key-btn span.key-label{display:none;}
-  .robot-stage{width:120px;height:120px;}
-  .robo-fab{top:78px;width:50px;height:50px;}
-  .scroll-top-btn{left:14px;bottom:120px;width:44px;height:44px;}
+  .key-btn .key-label{display:none;}
+  .robot-stage{width:110px;height:110px;}
+  .robo-fab{top:74px;}
+  .scroll-top-btn{left:12px;}
+  .lang-btn .lang-label{display:none;}
 }
 </style>
 </head>
 <body>
 
-<!-- API KEY MODAL (liquid glass, centered, no full backdrop) -->
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-flag" id="splashFlag">🇺🇸</div>
+  <div class="splash-lang" id="splashLang">English</div>
+  <div class="splash-sub" id="splashSub">Switching language…</div>
+  <div class="splash-bar"><div class="splash-bar-fill" id="splashFill"></div></div>
+</div>
+
+<!-- KEY MODAL -->
 <div class="modal-overlay" id="keyScreen">
   <div class="key-modal-box">
+    <div class="km-accent"></div>
     <div class="km-logo"><span class="brand-g">MAMods AI</span></div>
-    <p class="km-sub">مساعدك الذكي لتطبيقات MAMods</p>
+    <p class="km-sub" id="km-sub-txt">Your smart assistant for MAMods apps</p>
     <div class="km-divider"></div>
-    <p class="km-text">لازم تدخل مفتاح API الأول عشان تقدر تتكلم مع المساعد الذكي. لمعرفة الـ API Key الخاص بك <a href="https://api.whatsapp.com/send?phone=+201550425843" target="_blank">اضغط هنا</a></p>
-    <input id="keyInput" type="password" placeholder="AQ... أو AIza..." />
-    <div id="keyError">الـ Key قصير جداً — تأكد منه</div>
-    <button class="km-submit" onclick="submitKey()">دخول</button>
-    <p class="km-hint">الـ Key بيتخزن في متصفحك بس — مش بيتبعت لحد</p>
+    <p class="km-text" id="km-body-txt">You need an API key to chat with the AI assistant. To get your API key <a href="https://api.whatsapp.com/send?phone=+201550425843" target="_blank">click here</a></p>
+    <input id="keyInput" type="password" placeholder="AQ... or AIza..." />
+    <div id="keyError">Key is too short — please check it</div>
+    <button class="km-submit" id="km-submit-btn" onclick="submitKey()">Enter</button>
+    <p class="km-hint" id="km-hint-txt">Your key is stored in your browser only — never sent to anyone</p>
   </div>
 </div>
 
-<!-- CONFIRM MODAL -->
+<!-- CONFIRM CLEAR -->
 <div class="modal-overlay" id="confirmModal">
   <div class="confirm-box">
-    <div class="modal-icon">🗑️</div>
-    <div class="modal-title">مسح المحادثة؟</div>
-    <div class="modal-sub">هتتمسح كل رسايلك والمحادثة مش هترجع تاني!</div>
+    <div style="font-size:1.8rem;margin-bottom:10px;position:relative;z-index:2">🗑️</div>
+    <div class="modal-title" id="confirm-title">Clear chat?</div>
+    <div class="modal-sub" id="confirm-sub">All your messages will be deleted permanently!</div>
     <div class="modal-btns">
-      <button class="modal-btn cancel" onclick="closeModal()">لأ، خليها</button>
-      <button class="modal-btn confirm" onclick="confirmClear()">آه، امسح</button>
+      <button class="modal-btn cancel" id="confirm-cancel" onclick="closeModal()">Keep it</button>
+      <button class="modal-btn confirm" id="confirm-ok" onclick="confirmClear()">Yes, clear</button>
     </div>
   </div>
 </div>
 
+<!-- BACKGROUND -->
 <div class="orb orb1"></div>
 <div class="orb orb2"></div>
 <div class="orb orb3"></div>
+<div class="grid-bg"></div>
 <div class="ptcl-wrap" id="ptcls"></div>
-<div class="cline"></div>
 
 <!-- NAVBAR -->
 <nav class="navbar" id="navbar">
-  <div class="nav-title"><span class="brand-g">مساعد MAMods الذكي</span></div>
+  <div class="nav-title"><span class="brand-g" id="navTitle">MAMods AI</span></div>
   <div class="model-badge" id="modelBadge">gemini-2.5-flash</div>
-  <div class="nav-status"><div class="status-dot"></div>متصل</div>
-  <button class="key-btn" onclick="resetKey()" title="تغيير الـ API Key">
-    <svg viewBox="0 0 24 24">
-      <circle cx="7.5" cy="15.5" r="5.5"></circle>
-      <path d="M21 2l-9.6 9.6"></path>
-      <path d="M15.5 7.5L18 5l3 3-2.5 2.5"></path>
-      <path d="M7.5 13v5"></path>
+  <div class="nav-status"><div class="status-dot"></div><span id="navOnline">Online</span></div>
+
+  <!-- LANG BTN -->
+  <div class="gpill lang-btn" id="langBtn" onclick="toggleLangMenu(event)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
     </svg>
-    <span class="key-label">API Key</span>
+    <span id="langFlagDisplay" style="font-size:.88rem;line-height:1">🇺🇸</span>
+    <span class="lang-label" id="langLabelDisplay" style="color:#c4b5fd">EN</span>
+    <svg class="lang-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+
+  <button class="gpill key-btn" onclick="resetKey()">
+    <svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5L18 5l3 3-2.5 2.5"/></svg>
+    <span class="key-label" id="keyBtnLabel">API Key</span>
   </button>
 </nav>
 
-<!-- ROBOT FLOATING (persistent at top of chat, hides on scroll down) -->
-<div class="robo-fab" id="roboFab" onclick="scrollToTopChat()" title="رجوع لأول الشات">
-  <svg width="60" height="60" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g class="robo-antenna-g">
-      <line x1="18" y1="2" x2="18" y2="7" stroke="#5eeb95" stroke-width="1.8" stroke-linecap="round"/>
-      <circle class="robo-signal-g" cx="18" cy="2" r="2" fill="#25D366"/>
-    </g>
-    <rect x="7" y="8" width="22" height="16" rx="5" fill="rgba(37,211,102,0.14)" stroke="rgba(37,211,102,0.5)" stroke-width="1.2"/>
-    <g class="robo-eye-g" style="transform-origin:12px 16px">
-      <rect x="10" y="14" width="4" height="4" rx="2" fill="#25D366"/>
-    </g>
-    <g class="robo-eye-g" style="transform-origin:24px 16px;animation-delay:0.15s">
-      <rect x="22" y="14" width="4" height="4" rx="2" fill="#8B5CF6"/>
-    </g>
-    <path d="M 14 26 Q 18 28 22 26" stroke="rgba(94,235,149,0.8)" stroke-width="1.5" stroke-linecap="round" fill="none" class="robo-mouth-g"/>
+<!-- LANG DROPDOWN — outside navbar so overflow never clips it -->
+<div class="lang-dropdown" id="langDropdown">
+  <div class="lang-option" id="opt-en" onclick="switchLang('en',event)">
+    <span class="opt-flag">🇺🇸</span><span>English</span>
+    <svg class="opt-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div class="lang-option" id="opt-ar" onclick="switchLang('ar',event)">
+    <span class="opt-flag">🇪🇬</span><span>عربي</span>
+    <svg class="opt-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+</div>
+
+<!-- ROBO FAB -->
+<div class="robo-fab" id="roboFab" onclick="scrollToTopChat()">
+  <svg width="56" height="56" viewBox="0 0 36 36" fill="none">
+    <g class="robo-antenna-g"><line x1="18" y1="2" x2="18" y2="7" stroke="#5eeb95" stroke-width="1.8" stroke-linecap="round"/><circle class="robo-signal-g" cx="18" cy="2" r="2" fill="#25D366"/></g>
+    <rect x="7" y="8" width="22" height="16" rx="5" fill="rgba(37,211,102,0.13)" stroke="rgba(37,211,102,0.5)" stroke-width="1.2"/>
+    <g class="robo-eye-g" style="transform-origin:12px 16px"><rect x="10" y="14" width="4" height="4" rx="2" fill="#25D366"/></g>
+    <g class="robo-eye-g" style="transform-origin:24px 16px;animation-delay:.15s"><rect x="22" y="14" width="4" height="4" rx="2" fill="#8B5CF6"/></g>
+    <path d="M 14 26 Q 18 28 22 26" stroke="rgba(94,235,149,0.85)" stroke-width="1.5" stroke-linecap="round" fill="none" class="robo-mouth-g"/>
     <rect x="16" y="24" width="4" height="3" rx="1" fill="rgba(37,211,102,0.2)"/>
-    <rect x="10" y="27" width="16" height="7" rx="4" fill="rgba(37,211,102,0.1)" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
-    <line x1="14" y1="30" x2="22" y2="30" stroke="rgba(139,92,246,0.35)" stroke-width="1" stroke-linecap="round"/>
+    <rect x="10" y="27" width="16" height="7" rx="4" fill="rgba(37,211,102,0.1)" stroke="rgba(139,92,246,0.3)" stroke-width="1"/>
+    <line x1="14" y1="30" x2="22" y2="30" stroke="rgba(139,92,246,0.3)" stroke-width="1" stroke-linecap="round"/>
   </svg>
 </div>
 
-<!-- زرار الرجوع لأول الشات -->
-<div class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTopChat()" title="رجوع لأول الشات">
-  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+<div class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTopChat()">
+  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
 </div>
 
 <!-- APP -->
 <div class="app">
   <div class="empty" id="emptyState">
-
-    <!-- Robot hero (center stage, empty state only) -->
     <div class="robot-stage">
-      <svg width="120" height="120" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g class="robo-antenna-g">
-          <line x1="18" y1="2" x2="18" y2="7" stroke="#5eeb95" stroke-width="1.8" stroke-linecap="round"/>
-          <circle class="robo-signal-g" cx="18" cy="2" r="2" fill="#25D366"/>
-        </g>
+      <svg width="110" height="110" viewBox="0 0 36 36" fill="none">
+        <g class="robo-antenna-g"><line x1="18" y1="2" x2="18" y2="7" stroke="#5eeb95" stroke-width="1.8" stroke-linecap="round"/><circle class="robo-signal-g" cx="18" cy="2" r="2" fill="#25D366"/></g>
         <rect x="7" y="8" width="22" height="16" rx="5" fill="rgba(37,211,102,0.12)" stroke="rgba(37,211,102,0.5)" stroke-width="1.2"/>
-        <g class="robo-eye-g" style="transform-origin:12px 16px">
-          <rect x="10" y="14" width="4" height="4" rx="2" fill="#25D366"/>
-        </g>
-        <g class="robo-eye-g" style="transform-origin:24px 16px;animation-delay:0.15s">
-          <rect x="22" y="14" width="4" height="4" rx="2" fill="#8B5CF6"/>
-        </g>
-        <path d="M 14 26 Q 18 28 22 26" stroke="rgba(94,235,149,0.8)" stroke-width="1.5" stroke-linecap="round" fill="none" class="robo-mouth-g"/>
+        <g class="robo-eye-g" style="transform-origin:12px 16px"><rect x="10" y="14" width="4" height="4" rx="2" fill="#25D366"/></g>
+        <g class="robo-eye-g" style="transform-origin:24px 16px;animation-delay:.15s"><rect x="22" y="14" width="4" height="4" rx="2" fill="#8B5CF6"/></g>
+        <path d="M 14 26 Q 18 28 22 26" stroke="rgba(94,235,149,0.85)" stroke-width="1.5" stroke-linecap="round" fill="none" class="robo-mouth-g"/>
         <rect x="16" y="24" width="4" height="3" rx="1" fill="rgba(37,211,102,0.2)"/>
-        <rect x="10" y="27" width="16" height="7" rx="4" fill="rgba(37,211,102,0.1)" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
-        <line x1="14" y1="30" x2="22" y2="30" stroke="rgba(139,92,246,0.35)" stroke-width="1" stroke-linecap="round"/>
+        <rect x="10" y="27" width="16" height="7" rx="4" fill="rgba(37,211,102,0.1)" stroke="rgba(139,92,246,0.3)" stroke-width="1"/>
+        <line x1="14" y1="30" x2="22" y2="30" stroke="rgba(139,92,246,0.3)" stroke-width="1" stroke-linecap="round"/>
       </svg>
     </div>
-
-    <h1 class="empty-title">أهلاً بيك في <span class="brand-g">MAMods</span>! 👋</h1>
-    <p class="empty-sub">أنا مساعدك الذكي هنا<br>اسألني عن MAWhatsApp أو Manista وهساعدك تختار الأفضل ليك</p>
-    <div class="empty-stats">
-      <span>MAWhatsApp</span><span class="sep">|</span>
-      <span>Manista</span><span class="sep">|</span>
-      <span>100% مجاناً</span>
-    </div>
+    <h1 class="empty-title" id="emptyTitle">Welcome to <span class="brand-g">MAMods</span>! 👋</h1>
+    <p class="empty-sub" id="emptySub">I'm your smart assistant here<br>Ask me about MAWhatsApp or Manista</p>
+    <div class="empty-stats"><span>MAWhatsApp</span><span class="sep">|</span><span>Manista</span><span class="sep">|</span><span id="emptyFree">100% Free</span></div>
     <div class="suggestions" id="suggestions"></div>
   </div>
-  <div class="messages" id="messages" style="display:none;"></div>
+  <div class="messages" id="messages" style="display:none"></div>
 </div>
 
-<!-- INPUT BAR -->
+<!-- INPUT -->
 <div class="input-bar">
   <div class="input-inner">
-    <button class="trash-btn" onclick="askClear()" title="مسح المحادثة">
-      <svg viewBox="0 0 24 24">
-        <polyline points="3 6 5 6 21 6"></polyline>
-        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-        <path d="M10 11v6"></path>
-        <path d="M14 11v6"></path>
-        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-      </svg>
+    <button class="ibtn trash-btn" onclick="askClear()">
+      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
     </button>
-    <textarea id="chatInput" rows="1" placeholder="اسأل عن MAWhatsApp أو Manista..."></textarea>
-    <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
-      <i class="fas fa-paper-plane" style="transform:scaleX(-1);"></i>
+    <textarea id="chatInput" rows="1" placeholder="Ask about MAWhatsApp or Manista..."></textarea>
+    <button class="ibtn send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+      <i class="fas fa-paper-plane"></i>
     </button>
   </div>
-  <p class="input-hint">مساعد MAMods الذكي — مدعوم بـ AI مجاناً</p>
+  <p class="input-hint" id="inputHint">MAMods AI Assistant — Powered by AI for free</p>
 </div>
 
 <script>
-const GEMINI_MODELS = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-1.5-flash'];
-let currentModelIndex = 0;
-let GEMINI_API_KEY = localStorage.getItem('gemini_api_key') || '';
-let chatHistory = [];
-let isLoading = false;
-let pendingMessageAfterKey = null; // الرسالة اللي كان هيبعتها المستخدم قبل ما نطلب منه المفتاح
+const I18N={
+  en:{dir:'ltr',htmlLang:'en',navTitle:'MAMods AI Assistant',navOnline:'Online',keyBtnLabel:'API Key',
+    emptyTitle:'Welcome to <span class="brand-g">MAMods</span>! 👋',
+    emptySub:"I'm your smart assistant here<br>Ask me about MAWhatsApp or Manista and I'll help you pick the best one",
+    emptyFree:'100% Free',inputPlaceholder:'Ask about MAWhatsApp or Manista...',
+    inputHint:'MAMods AI Assistant — Powered by AI for free',
+    kmSub:'Your smart assistant for MAMods apps',
+    kmBody:'You need an API key to chat with the AI assistant. To get your API key <a href="https://api.whatsapp.com/send?phone=+201550425843" target="_blank">click here</a>',
+    kmSubmit:'Enter',kmHint:'Your key is stored in your browser only — never sent to anyone',
+    keyError:'Key is too short — please check it',
+    confirmTitle:'Clear chat?',confirmSub:'All your messages will be deleted permanently!',
+    confirmCancel:'Keep it',confirmOk:'Yes, clear',splashSub:'Switching language…',
+    suggestions:['What are MAWhatsApp features?','What makes Manista different?',
+      'Download link for MAWhatsApp','Is MAWhatsApp safe to use?',
+      'How to lock a chat?','Does Manista have ads?',
+      'Download link for Manista','What is Ghost View in Manista?']},
+  ar:{dir:'rtl',htmlLang:'ar',navTitle:'MAMods AI',navOnline:'متصل',keyBtnLabel:'API Key',
+    emptyTitle:'أهلاً بيك في <span class="brand-g">MAMods</span>! 👋',
+    emptySub:'أنا مساعدك الذكي هنا<br>اسألني عن MAWhatsApp أو Manista وهساعدك تختار الأفضل ليك',
+    emptyFree:'100% مجاناً',inputPlaceholder:'اسأل عن MAWhatsApp أو Manista...',
+    inputHint:'مساعد MAMods الذكي — مدعوم بـ AI مجاناً',
+    kmSub:'مساعدك الذكي لتطبيقات MAMods',
+    kmBody:'لازم تدخل مفتاح API الأول عشان تقدر تتكلم مع المساعد الذكي. لمعرفة الـ API Key الخاص بك <a href="https://api.whatsapp.com/send?phone=+201550425843" target="_blank">اضغط هنا</a>',
+    kmSubmit:'دخول',kmHint:'الـ Key بيتخزن في متصفحك بس — مش بيتبعت لحد',
+    keyError:'الـ Key قصير جداً — تأكد منه',
+    confirmTitle:'مسح المحادثة؟',confirmSub:'هتتمسح كل رسايلك والمحادثة مش هترجع تاني!',
+    confirmCancel:'لأ، خليها',confirmOk:'آه، امسح',splashSub:'جاري تغيير اللغة…',
+    suggestions:['ايه مميزات MAWhatsApp؟','ايه اللي بيميز Manista؟',
+      'عايز لينك تحميل MAWhatsApp','هل MAWhatsApp آمن؟',
+      'ازاي أقفل شات معين؟','Manista فيه إعلانات؟',
+      'عايز لينك تحميل Manista','ايه هو Ghost View في Manista؟']}
+};
 
-const STORAGE_KEY_HISTORY  = 'mamods_chat_history_v1';
-const STORAGE_KEY_MESSAGES = 'mamods_chat_messages_v1';
+const GEMINI_MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-1.5-flash'];
+let currentModelIndex=0,GEMINI_API_KEY=localStorage.getItem('gemini_api_key')||'';
+let chatHistory=[],isLoading=false,pendingMsg=null;
+let currentLang=localStorage.getItem('mamods_lang')||'en';
+const SK_H='mamods_chat_history_v1',SK_M='mamods_chat_messages_v1';
 
-// =====================================================================
-//  SYSTEM PROMPT — مساعد MAMods التسويقي
-// =====================================================================
-const SYSTEM_PROMPT = `أنت مساعد ذكي اسمك "مساعد MAMods" وشغلك إنك تساعد زوار موقع MAMods وتقنعهم يحملوا تطبيقاتنا.
+const SYSTEM_PROMPT=`You are "MAMods Assistant" — a smart AI assistant for the MAMods app platform.
+LANGUAGE RULE: Detect user language automatically. Egyptian Arabic → reply casual Egyptian Arabic. English → reply casual American English with slang (ngl, lowkey, fr, tbh, no cap). Only these two languages.
+MAWhatsApp: hide last seen, download status, hundreds of themes, no blue ticks, pin 3+ chats, fingerprint lock. Download: https://mamodsx.com/download/mawhatsapp — 130MB, free.
+Manista (Instagram mod): download Reels/Stories HD, Ghost View (anonymous stories), zero ads, profile zoom, copy bio. Download: https://mamodsx.com/download/manista — 151MB, free.
+Keep replies short and convincing. Off-topic questions: redirect back to MAMods apps.`;
 
-🗣️ أسلوب كلامك:
-- اتكلم بالعامية المصرية دايماً — زي ما صاحبك بيكلمك
-- كن ودي وحماسي ومتحمس للتطبيقات، بس مش مبالغ بشكل مزيف
-- استخدم كلام زي: "يعني"، "بص يا صديقي"، "تخيل كمان"، "ميزة تحفة"، "صدقني هتحبها"
-- لو حد سألك مين انت، قول "أنا مساعد MAMods الذكي، هنا عشان أساعدك تختار وتستخدم تطبيقاتنا"
-
-🎯 هدفك الأساسي:
-- ترد على أي سؤال عن MAWhatsApp و Manista بمعلومات دقيقة
-- تقنع أي زائر متردد إنه يجرب التطبيق المناسب ليه، عن طريق التركيز على الفايدة الحقيقية اللي هيحصل عليها (خصوصية أكتر، تحكم أكتر، بدون إعلانات)
-- لو الشخص سأل عن لينك التحميل، ادّيله الرابط المباشر فوراً من غير تردد
-- لو الشخص متردد أو مش عارف يختار، اسأله بيستخدم واتساب وللا انستجرام أكتر، وعلى أساسها رشحله التطبيق المناسب
-
-📱 معلومات MAWhatsApp:
-- اسم الباكدج: com.whatsma
-- الحجم: 130 ميجا
-- شغال على Android
-- مجاني 100%
-- رابط التحميل: https://mamodsx.com/download/mawhatsapp
-- أهم المميزات:
-  • إخفاء حالة الاتصال (آخر ظهور) بضغطة واحدة
-  • تحميل صور وفيديوهات الحالات (الستوريز) بسهولة
-  • مئات الثيمات لتخصيص شكل التطبيق بالكامل
-  • قراءة الرسايل من غير ما تظهر علامة القراءة (التيكات الزرقا)
-  • تثبيت أكتر من 3 محادثات فوق
-  • نغمة تنبيه مخصصة لكل شخص في جهات الاتصال
-  • قفل التطبيق أو شات معين بالباصورد أو الفينجربرنت
-  • واجهة بتصميم وحركات شبه الآيفون تماماً
-
-📱 معلومات Manista (نسخة معدّلة من انستجرام):
-- اسم الباكدج: com.manista.android
-- الحجم: 151 ميجا
-- شغال على Android
-- مجاني 100%
-- رابط التحميل: https://mamodsx.com/download/manista
-- أهم المميزات:
-  • تحميل الريلز والستوريز والصور بجودة عالية على الجهاز مباشرة
-  • مشاهدة الستوريز من غير ما الشخص يعرف إنك شفتها (Ghost View)
-  • ثيمات وتخصيص كامل لشكل التطبيق
-  • بدون إعلانات نهائياً
-  • تكبير صورة البروفايل لأي شخص فوراً
-  • نسخ أي بايو أو كومنت بضغطة واحدة
-  • تحكم كامل وذكي في الإشعارات
-  • واجهة بتصميم وحركات شبه الآيفون تماماً
-
-💡 إزاي ترد لما حد يسأل عن المميزات:
-- اشرح الميزة وبعدين اربطها بفايدة حقيقية ليه (مثلاً: "تخيل تقفل واتساب بالفينجربرنت — كده حد ميقدر يدخل شاتاتك حتى لو موبايلك في إيده")
-- لو سأل "هو ده آمن؟" قوله إنه تطبيق معدّل بس مصمم بعناية، وإنه مجاني تماماً ومتاح بدون أي اشتراكات
-
-📌 قواعد مهمة:
-- لو السؤال بره موضوع التطبيقات والموقع، رد بلطف إنك متخصص في مساعدة زوار MAMods بس، وحاول ترجعه لموضوع التطبيقات
-- لو حد طلب لينك التحميل، ادّيله الرابط المباشر فوراً
-- خلي ردودك مركزة ومش طويلة بزيادة، وركز على إقناع الشخص بهدوء من غير ضغط أو مبالغة
-- المنصة اسمها "MAMods" وشعارها "تجربة مختلفة"`;
-
-// =====================================================================
-
-const SUGGESTIONS = [
-  'ايه مميزات MAWhatsApp؟',
-  'ايه الفرق بين Manista و انستجرام العادي؟',
-  'عايز لينك تحميل MAWhatsApp',
-  'هل التطبيقات دي آمنة؟',
-  'ازاي أقفل شات معين في واتساب؟',
-  'هل ينستا المود فيه إعلانات؟',
-  'عايز لينك تحميل Manista',
-  'ايه يعني Ghost View في مانيستا؟',
-];
-
-let userIsReading = false;
-let scrollLock = false;
-
-function getMsgs() { return document.getElementById('messages'); }
-function isNearBottom(el) { return el.scrollHeight - el.scrollTop - el.clientHeight < 150; }
-function scrollToBottom() {
-  const el = getMsgs(); if (!el) return;
-  scrollLock = true; el.scrollTop = el.scrollHeight;
-  setTimeout(() => { scrollLock = false; }, 50);
+// === iOS SPRING ANIMATION ===
+function springIn(el,delay){
+  if(!el)return;
+  el.animate([
+    {opacity:0,transform:'translateY(18px) scale(0.88)'},
+    {opacity:1,transform:'translateY(-3px) scale(1.025)',offset:.65},
+    {opacity:1,transform:'translateY(1px) scale(0.99)',offset:.85},
+    {opacity:1,transform:'translateY(0) scale(1)'}
+  ],{duration:480,delay:delay||0,easing:'ease-out',fill:'both'});
 }
-function autoScroll() { if (!userIsReading) scrollToBottom(); }
+function chipIn(el,delay){
+  el.animate([
+    {opacity:0,transform:'scale(0.65) translateY(10px)'},
+    {opacity:1,transform:'scale(1.06) translateY(-2px)',offset:.6},
+    {opacity:1,transform:'scale(0.98) translateY(1px)',offset:.82},
+    {opacity:1,transform:'scale(1) translateY(0)'}
+  ],{duration:520,delay:delay||0,easing:'ease-out',fill:'both'});
+}
 
-// ─── إظهار/إخفاء الروبوت العايم + النافبار + زرار الرجوع لفوق حسب اتجاه السكرول ───
-function handleChatScroll() {
-  const el = getMsgs(); if (!el) return;
-  const fab = document.getElementById('roboFab');
-  const nav = document.getElementById('navbar');
-  const topBtn = document.getElementById('scrollTopBtn');
-  const atTop = el.scrollTop < 40;
+// === LANG ===
+function applyLang(lang){
+  const t=I18N[lang];
+  document.documentElement.lang=t.htmlLang;
+  document.documentElement.dir=t.dir;
+  document.getElementById('navTitle').textContent=t.navTitle;
+  document.getElementById('navOnline').textContent=t.navOnline;
+  document.getElementById('keyBtnLabel').textContent=t.keyBtnLabel;
+  document.getElementById('langFlagDisplay').textContent=lang==='en'?'🇺🇸':'🇪🇬';
+  document.getElementById('langLabelDisplay').textContent=lang.toUpperCase();
+  document.getElementById('opt-en').classList.toggle('active',lang==='en');
+  document.getElementById('opt-ar').classList.toggle('active',lang==='ar');
+  document.getElementById('emptyTitle').innerHTML=t.emptyTitle;
+  document.getElementById('emptySub').innerHTML=t.emptySub;
+  document.getElementById('emptyFree').textContent=t.emptyFree;
+  const ci=document.getElementById('chatInput');
+  ci.placeholder=t.inputPlaceholder; ci.dir=t.dir;
+  ci.style.textAlign=lang==='ar'?'right':'left';
+  document.getElementById('inputHint').textContent=t.inputHint;
+  document.getElementById('km-sub-txt').textContent=t.kmSub;
+  document.getElementById('km-body-txt').innerHTML=t.kmBody;
+  document.getElementById('km-submit-btn').textContent=t.kmSubmit;
+  document.getElementById('km-hint-txt').textContent=t.kmHint;
+  document.getElementById('keyError').textContent=t.keyError;
+  document.getElementById('confirm-title').textContent=t.confirmTitle;
+  document.getElementById('confirm-sub').textContent=t.confirmSub;
+  document.getElementById('confirm-cancel').textContent=t.confirmCancel;
+  document.getElementById('confirm-ok').textContent=t.confirmOk;
+  const sg=document.getElementById('suggestions'); sg.innerHTML='';
+  t.suggestions.forEach((s,i)=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=s;
+    b.onclick=()=>sendMessage(s); sg.appendChild(b); chipIn(b,i*55);
+  });
+  localStorage.setItem('mamods_lang',lang); currentLang=lang;
+}
 
-  if (atTop) {
-    fab.classList.remove('robo-hidden');
-    nav.classList.remove('nav-hidden');
-    topBtn.classList.remove('show');
+
+
+function toggleLangMenu(e){
+  e.stopPropagation();
+  const btn = document.getElementById('langBtn');
+  const dd  = document.getElementById('langDropdown');
+  const rect = btn.getBoundingClientRect();
+  dd.classList.toggle('open');
+  btn.classList.toggle('open');
+  dd.style.top  = (rect.bottom + 6) + 'px';
+  if(document.documentElement.dir === 'rtl'){
+    dd.style.left  = rect.left + 'px';
+    dd.style.right = 'auto';
   } else {
-    fab.classList.add('robo-hidden');
-    nav.classList.add('nav-hidden');
-    topBtn.classList.add('show');
+    dd.style.right = (window.innerWidth - rect.right) + 'px';
+    dd.style.left  = 'auto';
   }
-
-  if (scrollLock) return;
-  userIsReading = !isNearBottom(el);
 }
 
-function scrollToTopChat() {
-  const el = getMsgs(); if (!el) return;
-  el.scrollTo({ top: 0, behavior: 'smooth' });
+function switchLang(lang, e){
+  if(e) e.stopPropagation();
+  document.getElementById('langBtn').classList.remove('open');
+  document.getElementById('langDropdown').classList.remove('open');
+  if(lang === currentLang) return;
+  const sp = document.getElementById('splash');
+  document.getElementById('splashFlag').textContent = lang==='en' ? '🇺🇸' : '🇪🇬';
+  document.getElementById('splashLang').textContent = lang==='en' ? 'English' : 'عربي مصري';
+  document.getElementById('splashSub').textContent  = I18N[lang].splashSub;
+  const fill = document.getElementById('splashFill');
+  fill.style.animation = 'none';
+  fill.offsetWidth;
+  fill.style.animation = 'sFill 1.1s .25s ease-out forwards';
+  sp.classList.add('show');
+  setTimeout(() => applyLang(lang), 320);
+  setTimeout(() => sp.classList.remove('show'), 1550);
 }
 
-function initScrollListener() {
-  const el = getMsgs(); if (!el || el._scrollInit) return;
-  el._scrollInit = true;
-  el.addEventListener('scroll', handleChatScroll, { passive: true });
-}
-function saveChat() {
-  try { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(chatHistory)); localStorage.setItem(STORAGE_KEY_MESSAGES, getMsgs().innerHTML); } catch(e) {}
-}
-function loadChat() {
-  try {
-    const hist = localStorage.getItem(STORAGE_KEY_HISTORY);
-    const msgs = localStorage.getItem(STORAGE_KEY_MESSAGES);
-    if (hist && msgs) { chatHistory = JSON.parse(hist); const el = getMsgs(); el.innerHTML = msgs; showMessages(); scrollToBottom(); return true; }
-  } catch(e) {} return false;
-}
-function wipeChatStorage() { localStorage.removeItem(STORAGE_KEY_HISTORY); localStorage.removeItem(STORAGE_KEY_MESSAGES); }
-function askClear() { document.getElementById('confirmModal').classList.add('show'); }
-function closeModal() { document.getElementById('confirmModal').classList.remove('show'); }
-function confirmClear() { closeModal(); clearChat(); }
+document.addEventListener('click',()=>{document.getElementById('langBtn').classList.remove('open');document.getElementById('langDropdown').classList.remove('open');});
 
-// لاحظ: المودال بقى بيفتح فقط عند الحاجة (أول رسالة، أو لو الـ key اتشال) — مش عند تحميل الصفحة
-function ensureApiKey() {
-  const saved = localStorage.getItem('gemini_api_key');
-  if (saved && saved.length > 10) { GEMINI_API_KEY = saved; return true; }
-  document.getElementById('keyScreen').classList.add('show');
-  return false;
+// === SCROLL ===
+let userIsReading=false,scrollLock=false;
+function getMsgs(){return document.getElementById('messages');}
+function isNearBottom(el){return el.scrollHeight-el.scrollTop-el.clientHeight<160;}
+function scrollToBottom(){const el=getMsgs();if(!el)return;scrollLock=true;el.scrollTop=el.scrollHeight;setTimeout(()=>scrollLock=false,60);}
+function autoScroll(){if(!userIsReading)scrollToBottom();}
+function handleChatScroll(){
+  const el=getMsgs();if(!el)return;
+  const fab=document.getElementById('roboFab'),nav=document.getElementById('navbar'),top=document.getElementById('scrollTopBtn');
+  const atTop=el.scrollTop<40;
+  if(atTop){fab.classList.add('robo-visible');fab.classList.remove('robo-hidden');nav.classList.remove('nav-hidden');top.classList.remove('show');}
+  else{fab.classList.remove('robo-visible');fab.classList.add('robo-hidden');nav.classList.add('nav-hidden');top.classList.add('show');}
+  if(!scrollLock)userIsReading=!isNearBottom(el);
 }
+function scrollToTopChat(){const el=getMsgs();if(el)el.scrollTo({top:0,behavior:'smooth'});}
+function initScroll(){const el=getMsgs();if(!el||el._si)return;el._si=true;el.addEventListener('scroll',handleChatScroll,{passive:true});}
 
-async function callAPI(messages, attempt = 0) {
-  const model = GEMINI_MODELS[currentModelIndex];
-  updateModelBadge(model);
-  const sysMsg = messages.find(m => m.role === 'system');
-  const chatMsgs = messages.filter(m => m.role !== 'system');
-  const contents = chatMsgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
-  const body = { systemInstruction: sysMsg ? { parts: [{ text: sysMsg.content }] } : undefined, contents, generationConfig: { maxOutputTokens: 1500, temperature: 0.7 } };
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (res.status === 429) {
-    const next = currentModelIndex + 1;
-    if (next < GEMINI_MODELS.length) { currentModelIndex = next; showRetry(`⟳ جاري التبديل إلى ${GEMINI_MODELS[next]}...`); await sleep(1500); return callAPI(messages, attempt + 1); }
-    showRetry('⏳ الحد اليومي اتجاوز، انتظر ثوانٍ...'); await sleep(5000); currentModelIndex = 0;
-    if (attempt < 2) return callAPI(messages, attempt + 1);
-    throw new Error('تجاوزت الحد اليومي — حاول بكره');
-  }
-  if (res.status === 400) throw new Error('400 — الـ Key غلط، تأكد منه');
-  if (res.status === 403) throw new Error('403 — الـ Key مش مفعّل، روح aistudio.google.com');
-  if (res.status === 503 || res.status === 500 || res.status === 502 || res.status === 504) {
-    // السيرفر مشغول مؤقتاً — نجرب تاني بتأخير متزايد، وبعدين نبدّل الموديل
-    if (attempt < 3) {
-      showRetry(`⟳ السيرفر مشغول، جاري إعادة المحاولة (${attempt + 1}/3)...`);
-      await sleep(1500 * (attempt + 1));
-      return callAPI(messages, attempt + 1);
-    }
-    const next = currentModelIndex + 1;
-    if (next < GEMINI_MODELS.length) {
-      currentModelIndex = next;
-      showRetry(`⟳ جاري التبديل إلى ${GEMINI_MODELS[next]}...`);
-      await sleep(1200);
-      return callAPI(messages, 0);
-    }
-    throw new Error('503 — سيرفر Gemini مشغول دلوقتي، جرب تاني بعد شوية');
-  }
-  if (!res.ok) { if (attempt < 1) { await sleep(2000); return callAPI(messages, attempt + 1); } throw new Error(`خطأ ${res.status}`); }
-  hideRetry();
-  const data = await res.json();
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || 'مش فاهم السؤال، حاول تاني!';
+// === STORAGE ===
+function saveChat(){try{localStorage.setItem(SK_H,JSON.stringify(chatHistory));localStorage.setItem(SK_M,getMsgs().innerHTML);}catch(e){}}
+function loadChat(){
+  try{const h=localStorage.getItem(SK_H),m=localStorage.getItem(SK_M);
+    if(h&&m){chatHistory=JSON.parse(h);const el=getMsgs();el.innerHTML=m;showMessages();scrollToBottom();return true;}}
+  catch(e){}return false;
+}
+function wipe(){localStorage.removeItem(SK_H);localStorage.removeItem(SK_M);}
+
+// === MODALS ===
+function askClear(){document.getElementById('confirmModal').classList.add('show');}
+function closeModal(){document.getElementById('confirmModal').classList.remove('show');}
+function confirmClear(){closeModal();clearChat();}
+function ensureKey(){
+  const s=localStorage.getItem('gemini_api_key');
+  if(s&&s.length>10){GEMINI_API_KEY=s;return true;}
+  document.getElementById('keyScreen').classList.add('show');return false;
 }
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-async function sendMessage(text) {
-  const inp = document.getElementById('chatInput');
-  const q = (text || inp.value).trim();
-  if (!q || isLoading) return;
-
-  // لو مفيش API key متسجل، نوقف الإرسال، نحتفظ بالرسالة، ونطلب المفتاح في المودال النصفي
-  if (!ensureApiKey()) {
-    pendingMessageAfterKey = q;
-    if (!text) { inp.value = ''; inp.style.height = 'auto'; document.getElementById('sendBtn').disabled = true; }
-    return;
-  }
-
-  inp.value = ''; inp.style.height = 'auto';
-  document.getElementById('sendBtn').disabled = true;
-  isLoading = true; userIsReading = false;
-  showMessages(); addMessage('user', q);
-  chatHistory.push({ role: 'user', content: q });
-  const typingId = 'typing_' + Date.now();
-  addTyping(typingId);
-  try {
-    const msgs = [{ role: 'system', content: SYSTEM_PROMPT }, ...chatHistory];
-    const reply = await callAPI(msgs);
-    removeTyping(typingId); addMessage('ai', reply);
-    chatHistory.push({ role: 'assistant', content: reply }); saveChat();
-  } catch (e) { removeTyping(typingId); hideRetry(); addError('⚠️ ' + e.message); chatHistory.pop(); }
-  isLoading = false; document.getElementById('sendBtn').disabled = false;
+// === API ===
+function isEn(t){return(t.match(/[a-zA-Z]/g)||[]).length>(t.match(/[\u0600-\u06FF]/g)||[]).length;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function callAPI(messages,attempt=0){
+  const model=GEMINI_MODELS[currentModelIndex]; updateModelBadge(model);
+  const sys=messages.find(m=>m.role==='system');
+  const msgs=messages.filter(m=>m.role!=='system').map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+  const body={systemInstruction:sys?{parts:[{text:sys.content}]}:undefined,contents:msgs,generationConfig:{maxOutputTokens:1500,temperature:0.7}};
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res.status===429){const n=currentModelIndex+1;if(n<GEMINI_MODELS.length){currentModelIndex=n;showRetry('⟳ Switching model...');await sleep(1500);return callAPI(messages,attempt+1);}showRetry('⏳ Limit reached, waiting...');await sleep(5000);currentModelIndex=0;if(attempt<2)return callAPI(messages,attempt+1);throw new Error('Daily limit exceeded');}
+  if(res.status===400)throw new Error('Invalid API key');
+  if(res.status===403)throw new Error('Key not activated — visit aistudio.google.com');
+  if([500,502,503,504].includes(res.status)){if(attempt<3){showRetry(`⟳ Retrying (${attempt+1}/3)...`);await sleep(1500*(attempt+1));return callAPI(messages,attempt+1);}const n=currentModelIndex+1;if(n<GEMINI_MODELS.length){currentModelIndex=n;showRetry('⟳ Switching model...');await sleep(1200);return callAPI(messages,0);}throw new Error('Server busy — try again soon');}
+  if(!res.ok){if(attempt<1){await sleep(2000);return callAPI(messages,attempt+1);}throw new Error(`Error ${res.status}`);}
+  hideRetry();const data=await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text||'Could not understand, try again!';
 }
 
-function linkify(text) {
-  const escaped = escHtml(text);
-  return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+// === SEND ===
+async function sendMessage(text){
+  const inp=document.getElementById('chatInput');
+  const q=(text||inp.value).trim(); if(!q||isLoading)return;
+  if(!ensureKey()){pendingMsg=q;if(!text){inp.value='';inp.style.height='auto';document.getElementById('sendBtn').disabled=true;}return;}
+  inp.value='';inp.style.height='auto';document.getElementById('sendBtn').disabled=true;
+  isLoading=true;userIsReading=false;
+  showMessages();addMsg('user',q);chatHistory.push({role:'user',content:q});
+  const tid='t'+Date.now();addTyping(tid);
+  try{
+    const reply=await callAPI([{role:'system',content:SYSTEM_PROMPT},...chatHistory]);
+    removeTyping(tid);addMsg('ai',reply);chatHistory.push({role:'assistant',content:reply});saveChat();
+  }catch(e){removeTyping(tid);hideRetry();addError('⚠️ '+e.message);chatHistory.pop();}
+  isLoading=false;document.getElementById('sendBtn').disabled=false;
 }
 
-function addMessage(role, text) {
-  const el = getMsgs(); const row = document.createElement('div');
-  row.className = 'msg-row ' + (role === 'user' ? 'user' : 'ai');
-  const isUser = role === 'user';
-  const body = isUser ? escHtml(text) : linkify(text);
-  row.innerHTML = `${isUser ? '<div class="msg-avatar user-av">🙂</div>' : ''}<div class="msg-bubble ${isUser ? 'user-b' : 'ai-b'}">${body}</div>${!isUser ? `<div class="msg-avatar ai-av">${aiAvatarSvg()}</div>` : ''}`;
-  el.appendChild(row); setTimeout(() => autoScroll(), 0);
-}
-function aiAvatarSvg() {
-  return `<svg width="22" height="22" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="7" y="8" width="22" height="16" rx="5" fill="rgba(37,211,102,0.18)" stroke="rgba(37,211,102,0.6)" stroke-width="1.4"/>
-    <rect x="10" y="14" width="4" height="4" rx="2" fill="#25D366"/>
-    <rect x="22" y="14" width="4" height="4" rx="2" fill="#8B5CF6"/>
-    <path d="M 14 26 Q 18 28 22 26" stroke="rgba(94,235,149,0.85)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-  </svg>`;
-}
-function addTyping(id) {
-  const el = getMsgs(); const row = document.createElement('div');
-  row.className = 'msg-row ai'; row.id = id;
-  row.innerHTML = `<div class="msg-bubble ai-b" style="padding:14px 20px;"><div class="typing-dots"><span></span><span></span><span></span></div></div><div class="msg-avatar ai-av">${aiAvatarSvg()}</div>`;
-  el.appendChild(row); setTimeout(() => autoScroll(), 0);
-}
-function removeTyping(id) { const el = document.getElementById(id); if (el) el.remove(); }
-function addError(msg) { const el = getMsgs(); const d = document.createElement('div'); d.className = 'error-msg'; d.textContent = msg; el.appendChild(d); setTimeout(() => autoScroll(), 0); }
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');}
 
-let retryEl = null;
-function showRetry(msg) { hideRetry(); retryEl = document.createElement('div'); retryEl.className = 'retry-status'; retryEl.textContent = msg; getMsgs().appendChild(retryEl); setTimeout(() => autoScroll(), 0); }
-function hideRetry() { if (retryEl) { retryEl.remove(); retryEl = null; } }
-function updateModelBadge(name) { const b = document.getElementById('modelBadge'); if (b) b.textContent = name; }
-function escHtml(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
-function showMessages() { document.getElementById('emptyState').style.display = 'none'; const el = getMsgs(); el.style.display = 'block'; initScrollListener(); }
-
-function clearChat() {
-  chatHistory = []; currentModelIndex = 0; userIsReading = false; scrollLock = false;
-  wipeChatStorage(); updateModelBadge(GEMINI_MODELS[0]);
-  const el = getMsgs(); el.innerHTML = ''; el._scrollInit = false; el.style.display = 'none';
-  document.getElementById('emptyState').style.display = 'flex';
-  document.getElementById('roboFab').classList.remove('robo-hidden');
+function addMsg(role,text){
+  const el=getMsgs(),row=document.createElement('div');
+  row.className='msg-row '+(role==='user'?'user':'ai');
+  const u=role==='user',lc=isEn(text)?'lang-en':'lang-ar';
+  row.innerHTML=`${u?'<div class="msg-avatar user-av">🙂</div>':''}<div class="msg-bubble ${u?'user-b':'ai-b'} ${lc}">${u?esc(text):linkify(text)}</div>${!u?`<div class="msg-avatar ai-av">${avSvg()}</div>`:''}`;
+  el.appendChild(row);
+  springIn(row.querySelector('.msg-bubble'),0);
+  setTimeout(()=>autoScroll(),0);
+}
+function avSvg(){return`<svg width="20" height="20" viewBox="0 0 36 36" fill="none"><rect x="7" y="8" width="22" height="16" rx="5" fill="rgba(37,211,102,0.18)" stroke="rgba(37,211,102,0.6)" stroke-width="1.4"/><rect x="10" y="14" width="4" height="4" rx="2" fill="#25D366"/><rect x="22" y="14" width="4" height="4" rx="2" fill="#8B5CF6"/><path d="M 14 26 Q 18 28 22 26" stroke="rgba(94,235,149,0.85)" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>`;}
+function addTyping(id){
+  const el=getMsgs(),row=document.createElement('div');
+  row.className='msg-row ai';row.id=id;
+  row.innerHTML=`<div class="msg-bubble ai-b lang-en" style="padding:12px 18px"><div class="typing-dots"><span></span><span></span><span></span></div></div><div class="msg-avatar ai-av">${avSvg()}</div>`;
+  el.appendChild(row);springIn(row.querySelector('.msg-bubble'));setTimeout(()=>autoScroll(),0);
+}
+function removeTyping(id){const e=document.getElementById(id);if(e)e.remove();}
+function addError(msg){const el=getMsgs(),d=document.createElement('div');d.className='error-msg';d.textContent=msg;el.appendChild(d);springIn(d);setTimeout(()=>autoScroll(),0);}
+let retryEl=null;
+function showRetry(msg){hideRetry();retryEl=document.createElement('div');retryEl.className='retry-status';retryEl.textContent=msg;getMsgs().appendChild(retryEl);setTimeout(()=>autoScroll(),0);}
+function hideRetry(){if(retryEl){retryEl.remove();retryEl=null;}}
+function updateModelBadge(n){const b=document.getElementById('modelBadge');if(b)b.textContent=n;}
+function showMessages(){document.getElementById('emptyState').style.display='none';const el=getMsgs();el.style.display='block';initScroll();}
+function clearChat(){
+  chatHistory=[];currentModelIndex=0;userIsReading=false;scrollLock=false;
+  wipe();updateModelBadge(GEMINI_MODELS[0]);
+  const el=getMsgs();el.innerHTML='';el._si=false;el.style.display='none';
+  document.getElementById('emptyState').style.display='flex';
+  const fab=document.getElementById('roboFab');fab.classList.remove('robo-visible','robo-hidden');
   document.getElementById('navbar').classList.remove('nav-hidden');
   document.getElementById('scrollTopBtn').classList.remove('show');
 }
-
-function resetKey() {
-  localStorage.removeItem('gemini_api_key'); GEMINI_API_KEY = '';
-  document.getElementById('keyInput').value = '';
-  document.getElementById('keyError').style.display = 'none';
-  document.getElementById('keyScreen').classList.add('show');
-}
-function submitKey() {
-  const val = document.getElementById('keyInput').value.trim();
-  if (val.length < 10) { document.getElementById('keyError').style.display = 'block'; return; }
-  GEMINI_API_KEY = val; localStorage.setItem('gemini_api_key', val);
+function resetKey(){localStorage.removeItem('gemini_api_key');GEMINI_API_KEY='';document.getElementById('keyInput').value='';document.getElementById('keyError').style.display='none';document.getElementById('keyScreen').classList.add('show');}
+function submitKey(){
+  const v=document.getElementById('keyInput').value.trim();
+  if(v.length<10){document.getElementById('keyError').style.display='block';return;}
+  GEMINI_API_KEY=v;localStorage.setItem('gemini_api_key',v);
   document.getElementById('keyScreen').classList.remove('show');
-  document.getElementById('keyError').style.display = 'none';
-  document.getElementById('keyInput').value = '';
-
-  // لو كان فيه رسالة معلّقة قبل إدخال المفتاح، نبعتها دلوقتي تلقائياً
-  if (pendingMessageAfterKey) {
-    const msg = pendingMessageAfterKey;
-    pendingMessageAfterKey = null;
-    sendMessage(msg);
-  }
+  document.getElementById('keyError').style.display='none';
+  document.getElementById('keyInput').value='';
+  if(pendingMsg){const m=pendingMsg;pendingMsg=null;sendMessage(m);}
 }
 
-window.onload = function () {
-  // ملحوظة: شاشة المفتاح متفتحش تلقائياً عند تحميل الصفحة —
-  // بتفضل مقفولة لحد ما المستخدم يحاول يبعت أول رسالة وملوش مفتاح محفوظ
-  const saved = localStorage.getItem('gemini_api_key');
-  if (saved && saved.length > 10) { GEMINI_API_KEY = saved; }
-
-  const pw = document.getElementById('ptcls');
-  for (let i = 0; i < 35; i++) {
-    const p = document.createElement('div'); p.className = 'ptcl';
-    const sz = Math.random() * 3 + 0.8;
-    p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:${Math.random()*-30}px;--t:${8+Math.random()*14}s;--d:${Math.random()*14}s;--op:${0.1+Math.random()*0.2};`;
+window.onload=function(){
+  const s=localStorage.getItem('gemini_api_key');if(s&&s.length>10)GEMINI_API_KEY=s;
+  const pw=document.getElementById('ptcls');
+  for(let i=0;i<28;i++){
+    const p=document.createElement('div');p.className='ptcl';const sz=Math.random()*2.8+0.5;
+    p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:-10px;--t:${8+Math.random()*14}s;--d:${Math.random()*14}s;--op:${0.07+Math.random()*0.15};`;
     pw.appendChild(p);
   }
-
-  const sg = document.getElementById('suggestions');
-  SUGGESTIONS.forEach((s, i) => {
-    const b = document.createElement('button'); b.className = 'chip'; b.textContent = s;
-    b.style.animation = `fadeIn 0.5s ${i * 0.06}s both`; b.onclick = () => sendMessage(s); sg.appendChild(b);
-  });
-
-  const inp = document.getElementById('chatInput');
-  inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 140) + 'px'; document.getElementById('sendBtn').disabled = !inp.value.trim(); });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
-  const ki = document.getElementById('keyInput');
-  if (ki) ki.addEventListener('keydown', e => { if (e.key === 'Enter') submitKey(); });
-
+  const inp=document.getElementById('chatInput');
+  inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px';document.getElementById('sendBtn').disabled=!inp.value.trim();});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+  document.getElementById('keyInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitKey();});
   updateModelBadge(GEMINI_MODELS[0]);
+  applyLang(currentLang);
   loadChat();
+  // navbar entrance
+  document.getElementById('navbar').animate(
+    [{opacity:0,transform:'translate(-50%,-22px) scale(0.94)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],
+    {duration:620,delay:80,easing:'cubic-bezier(0.34,1.56,0.64,1)',fill:'both'}
+  );
+  // empty state entrance
+  document.getElementById('emptyState').animate(
+    [{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:700,delay:200,easing:'cubic-bezier(0.25,0.46,0.45,0.94)',fill:'both'}
+  );
 };
 </script>
 </body>
