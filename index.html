@@ -1593,6 +1593,20 @@ window.onload=function(){
     {duration:620,delay:80,easing:'cubic-bezier(0.34,1.56,0.64,1)',fill:'both'}
   );
 
+  // Close context menu when tapping/clicking anywhere outside it
+  function globalCloseCtx(e) {
+    const menu        = document.getElementById('ctxMenu');
+    const reactBar    = document.getElementById('reactBar');
+    const emojiPicker = document.getElementById('emojiPicker');
+    const isOpen = menu.classList.contains('show') || reactBar.classList.contains('show') || emojiPicker.classList.contains('show');
+    if (!isOpen) return;
+    const t = e.target;
+    if (menu.contains(t) || reactBar.contains(t) || emojiPicker.contains(t)) return;
+    closeCtx();
+  }
+  document.addEventListener('touchstart', globalCloseCtx, {passive:true});
+  document.addEventListener('mousedown',  globalCloseCtx);
+
   if (hasSavedChat) {
     // Skip the robot/empty-state entrance animation entirely — go straight to the chat.
     document.getElementById('emptyState').style.display = 'none';
@@ -1609,7 +1623,7 @@ window.onload=function(){
 </script>
 
 <!-- CTX BACKDROP -->
-<div class="ctx-backdrop" id="ctxBackdrop" onclick="closeCtx()" ontouchstart="closeCtx()"></div>
+<div class="ctx-backdrop" id="ctxBackdrop"></div>
 
 <!-- REACTION BAR -->
 <div class="react-bar" id="reactBar">
