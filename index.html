@@ -1322,9 +1322,16 @@ function openCtx(e, row) {
   reactBar.style.top  = barTop  + 'px';
   reactBar.classList.add('show');
 
-  // Position context menu below react bar, anchored to the same side
-  let menuTop  = barTop + 72;
-  if(menuTop + 220 > window.innerHeight - 20) menuTop = barTop - 218;
+  // Position context menu below react bar (the green highlighted area), anchored to the same side
+  const reactBarH = 56; // approx height of react bar
+  const menuGap   = 8;  // gap between react bar and menu
+  let menuTop = barTop + reactBarH + menuGap;
+  // If it goes off screen bottom, push it up above the react bar
+  if(menuTop + 220 > window.innerHeight - 20) {
+    menuTop = barTop - 220 - menuGap;
+  }
+  // Make sure it doesn't go above the top
+  if(menuTop < 76) menuTop = 76;
   let menuLeft = isRightSide ? (rect.right - menuW) : rect.left;
   if(menuLeft + menuW > window.innerWidth - 6) menuLeft = window.innerWidth - menuW - 6;
   if(menuLeft < 6) menuLeft = 6;
@@ -1602,7 +1609,7 @@ window.onload=function(){
 </script>
 
 <!-- CTX BACKDROP -->
-<div class="ctx-backdrop" id="ctxBackdrop" onclick="closeCtx()"></div>
+<div class="ctx-backdrop" id="ctxBackdrop" onclick="closeCtx()" ontouchstart="closeCtx()"></div>
 
 <!-- REACTION BAR -->
 <div class="react-bar" id="reactBar">
@@ -1704,4 +1711,3 @@ window.onload=function(){
 
 </body>
   </html>
-
