@@ -498,37 +498,8 @@ body{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,'SF Pro Display'
 .react-plus:hover{background:rgba(255,255,255,0.2);transform:scale(1.1);}
 .react-plus svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;}
 
-/* Context action menu */
-.ctx-menu{
-  position:fixed;z-index:89000;
-  min-width:200px;
-  background:rgba(14,14,30,0.9);
-  background:rgba(14,14,30,0.98);
-  border:1px solid rgba(255,255,255,0.13);
-  border-top-color:rgba(255,255,255,0.26);
-  border-radius:18px;overflow:hidden;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 24px 60px rgba(0,0,0,0.75);
-  opacity:0;pointer-events:none;
-  transition:opacity .22s ease,transform .3s cubic-bezier(0.34,1.56,0.64,1);
-  transform:scale(.9) translateY(-6px);
-}
-.ctx-menu.show{opacity:1;pointer-events:auto;transform:scale(1) translateY(0);}
-.ctx-menu::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,0.45),transparent);}
-
-.ctx-item{
-  display:flex;align-items:center;gap:13px;
-  padding:13px 18px;cursor:pointer;
-  font-size:.93rem;font-family:var(--font-ios);color:var(--cream);
-  transition:background .15s;position:relative;
-}
-.ctx-item::after{content:'';position:absolute;bottom:0;left:14px;right:14px;height:1px;background:rgba(255,255,255,0.06);}
-.ctx-item:last-child::after{display:none;}
-.ctx-item:hover{background:rgba(255,255,255,0.08);}
-.ctx-item:active{background:rgba(255,255,255,0.14);}
-.ctx-item.danger{color:#f87171;}
-.ctx-item.danger:hover{background:rgba(248,113,113,0.1);}
-.ctx-item svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.ctx-item.danger svg{stroke:#f87171;}
+/* Context action menu — hidden, emoji-only mode */
+.ctx-menu{ display:none!important; }
 
 /* Emoji picker modal */
 .emoji-picker{
@@ -753,6 +724,22 @@ body{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,'SF Pro Display'
     <span class="opt-flag">🇪🇬</span><span>عربي مصري</span>
     <svg class="opt-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
   </div>
+  <div class="lang-option" id="opt-fr" onclick="switchLang('fr',event)">
+    <span class="opt-flag">🇫🇷</span><span>Français</span>
+    <svg class="opt-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div class="lang-option" id="opt-it" onclick="switchLang('it',event)">
+    <span class="opt-flag">🇮🇹</span><span>Italiano</span>
+    <svg class="opt-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div class="lang-option" id="opt-tr" onclick="switchLang('tr',event)">
+    <span class="opt-flag">🇹🇷</span><span>Türkçe</span>
+    <svg class="opt-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div class="lang-option" id="opt-el" onclick="switchLang('el',event)">
+    <span class="opt-flag">🇬🇷</span><span>Ελληνικά</span>
+    <svg class="opt-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
 </div>
 
 <!-- ROBO FAB -->
@@ -848,7 +835,67 @@ const I18N={
     suggestions:['ايه مميزات MAWhatsApp؟','ايه اللي بيميز Manista؟',
       'عايز لينك تحميل MAWhatsApp','هل MAWhatsApp آمن؟',
       'ازاي أقفل شات معين؟','Manista فيه إعلانات؟',
-      'عايز لينك تحميل Manista','ايه هو Ghost View في Manista؟']}
+      'عايز لينك تحميل Manista','ايه هو Ghost View في Manista؟']},
+  fr:{dir:'ltr',htmlLang:'fr',navTitle:'MAMods AI',navOnline:'En ligne',keyBtnLabel:'Clé API',
+    emptyTitle:'Bienvenue sur <span class="brand-g">MAMods</span>! 👋',
+    emptySub:'Je suis votre assistant intelligent<br>Posez-moi des questions sur MAWhatsApp, Manista ou MAPhone',
+    emptyFree:'100% Gratuit',inputPlaceholder:'Posez une question sur MAWhatsApp, Manista ou MAPhone...',
+    inputHint:'Assistant MAMods — Propulsé par IA gratuitement',
+    kmSub:'Votre assistant intelligent pour les apps MAMods',
+    kmBody:'Vous avez besoin d\'une clé API pour discuter. Pour obtenir votre clé API <a href="https://api.whatsapp.com/send?phone=+201550425843" target="_blank">cliquez ici</a>',
+    kmSubmit:'Entrer',kmHint:'Votre clé est stockée uniquement dans votre navigateur',
+    keyError:'Clé trop courte — veuillez vérifier',
+    confirmTitle:'Effacer le chat?',confirmSub:'Tous vos messages seront supprimés définitivement!',
+    confirmCancel:'Garder',confirmOk:'Oui, effacer',splashSub:'Changement de langue…',
+    suggestions:['Quelles sont les fonctionnalités de MAWhatsApp?','Qu\'est-ce qui différencie Manista?',
+      'Lien de téléchargement MAWhatsApp','MAWhatsApp est-il sûr?',
+      'Comment verrouiller une conversation?','Manista a-t-il des publicités?',
+      'Qu\'est-ce que MAPhone?','MAPhone supporte iOS 26?']},
+  it:{dir:'ltr',htmlLang:'it',navTitle:'MAMods AI',navOnline:'Online',keyBtnLabel:'Chiave API',
+    emptyTitle:'Benvenuto su <span class="brand-g">MAMods</span>! 👋',
+    emptySub:'Sono il tuo assistente intelligente<br>Chiedimi di MAWhatsApp, Manista o MAPhone',
+    emptyFree:'100% Gratuito',inputPlaceholder:'Chiedi di MAWhatsApp, Manista o MAPhone...',
+    inputHint:'Assistente MAMods — Alimentato da AI gratuitamente',
+    kmSub:'Il tuo assistente intelligente per le app MAMods',
+    kmBody:'Hai bisogno di una chiave API per chattare. Per ottenere la tua chiave API <a href="https://api.whatsapp.com/send?phone=+201550425843" target="_blank">clicca qui</a>',
+    kmSubmit:'Entra',kmHint:'La tua chiave è memorizzata solo nel tuo browser',
+    keyError:'Chiave troppo corta — controlla',
+    confirmTitle:'Cancellare la chat?',confirmSub:'Tutti i tuoi messaggi saranno eliminati definitivamente!',
+    confirmCancel:'Mantieni',confirmOk:'Sì, cancella',splashSub:'Cambio lingua…',
+    suggestions:['Funzionalità di MAWhatsApp?','Cosa distingue Manista?',
+      'Link download MAWhatsApp','MAWhatsApp è sicuro?',
+      'Come bloccare una chat?','Manista ha pubblicità?',
+      'Cos\'è MAPhone?','MAPhone supporta iOS 26?']},
+  tr:{dir:'ltr',htmlLang:'tr',navTitle:'MAMods AI',navOnline:'Çevrimiçi',keyBtnLabel:'API Anahtarı',
+    emptyTitle:'<span class="brand-g">MAMods</span>\'a Hoş Geldiniz! 👋',
+    emptySub:'Akıllı asistanınızım<br>MAWhatsApp, Manista veya MAPhone hakkında sorun',
+    emptyFree:'%100 Ücretsiz',inputPlaceholder:'MAWhatsApp, Manista veya MAPhone hakkında sorun...',
+    inputHint:'MAMods Asistanı — AI ile ücretsiz',
+    kmSub:'MAMods uygulamaları için akıllı asistanınız',
+    kmBody:'Sohbet için bir API anahtarı gereklidir. API anahtarınızı almak için <a href="https://api.whatsapp.com/send?phone=+201550425843" target="_blank">buraya tıklayın</a>',
+    kmSubmit:'Giriş',kmHint:'Anahtarınız yalnızca tarayıcınızda saklanır',
+    keyError:'Anahtar çok kısa — lütfen kontrol edin',
+    confirmTitle:'Sohbeti temizle?',confirmSub:'Tüm mesajlarınız kalıcı olarak silinecek!',
+    confirmCancel:'Koru',confirmOk:'Evet, sil',splashSub:'Dil değiştiriliyor…',
+    suggestions:['MAWhatsApp özellikleri neler?','Manista\'yı farklı kılan ne?',
+      'MAWhatsApp indirme linki','MAWhatsApp güvenli mi?',
+      'Sohbet nasıl kilitlenir?','Manista\'da reklam var mı?',
+      'MAPhone nedir?','MAPhone iOS 26 destekliyor mu?']},
+  el:{dir:'ltr',htmlLang:'el',navTitle:'MAMods AI',navOnline:'Σε σύνδεση',keyBtnLabel:'Κλειδί API',
+    emptyTitle:'Καλώς ήρθατε στο <span class="brand-g">MAMods</span>! 👋',
+    emptySub:'Είμαι ο έξυπνος βοηθός σας<br>Ρωτήστε με για MAWhatsApp, Manista ή MAPhone',
+    emptyFree:'100% Δωρεάν',inputPlaceholder:'Ρωτήστε για MAWhatsApp, Manista ή MAPhone...',
+    inputHint:'Βοηθός MAMods — Με τεχνητή νοημοσύνη δωρεάν',
+    kmSub:'Ο έξυπνος βοηθός σας για τις εφαρμογές MAMods',
+    kmBody:'Χρειάζεστε κλειδί API για να συνομιλήσετε. Για να λάβετε το κλειδί σας <a href="https://api.whatsapp.com/send?phone=+201550425843" target="_blank">κάντε κλικ εδώ</a>',
+    kmSubmit:'Είσοδος',kmHint:'Το κλειδί σας αποθηκεύεται μόνο στο πρόγραμμα περιήγησής σας',
+    keyError:'Το κλειδί είναι πολύ κοντό — ελέγξτε το',
+    confirmTitle:'Εκκαθάριση συνομιλίας;',confirmSub:'Όλα τα μηνύματά σας θα διαγραφούν οριστικά!',
+    confirmCancel:'Διατήρηση',confirmOk:'Ναι, διαγραφή',splashSub:'Αλλαγή γλώσσας…',
+    suggestions:['Χαρακτηριστικά MAWhatsApp;','Τι διακρίνει το Manista;',
+      'Σύνδεσμος λήψης MAWhatsApp','Είναι ασφαλές το MAWhatsApp;',
+      'Πώς να κλειδώσετε μια συνομιλία;','Έχει διαφημίσεις το Manista;',
+      'Τι είναι το MAPhone;','MAPhone υποστηρίζει iOS 26;']}
 };
 
 const GEMINI_MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-1.5-flash'];
@@ -857,11 +904,24 @@ let chatHistory=[],isLoading=false,pendingMsg=null;
 let currentLang=localStorage.getItem('mamods_lang')||'en';
 const SK_H='mamods_chat_history_v1',SK_M='mamods_chat_messages_v1';
 
-const SYSTEM_PROMPT=`You are "MAMods Assistant" — a smart AI assistant for the MAMods app platform.
-LANGUAGE RULE: Detect user language automatically. Egyptian Arabic → reply casual Egyptian Arabic. English → reply casual American English with slang (ngl, lowkey, fr, tbh, no cap). Only these two languages.
-MAWhatsApp: hide last seen, download status, hundreds of themes, no blue ticks, pin 3+ chats, fingerprint lock. Download: https://mamodsx.com/download/mawhatsapp — 130MB, free.
+const APP_INFO=`MAWhatsApp: hide last seen, download status, hundreds of themes, no blue ticks, pin 3+ chats, fingerprint lock. Download: https://mamodsx.com/download/mawhatsapp — 130MB, free.
 Manista (Instagram mod): download Reels/Stories HD, Ghost View (anonymous stories), zero ads, profile zoom, copy bio. Download: https://mamodsx.com/download/manista — 151MB, free.
+MAPhone: a brand-new app by MAMods that gives your Android the full iPhone experience — iOS 26 liquid glass design, Apple-style ringtones and sounds, iOS system fonts, Dynamic Island animations, Control Center, Lock Screen widgets, and smooth 120Hz iOS-style animations. It's the closest you can get to an iPhone without actually buying one. Download: https://mamodsx.com/download/maphone — free.
 Keep replies short and convincing. Off-topic questions: redirect back to MAMods apps.`;
+
+const LANG_RULES={
+  en:`LANGUAGE: Always reply in casual American English with slang (ngl, lowkey, fr, tbh, no cap). Never switch to another language regardless of what the user writes.`,
+  ar:`LANGUAGE: رد دايماً بالعربي المصري العامي الكاجوال. متردش بأي لغة تانية مهما كتب اليوزر.`,
+  fr:`LANGUAGE: Réponds toujours en français familier et décontracté. Ne change jamais de langue, quelle que soit la langue utilisée par l'utilisateur.`,
+  it:`LANGUAGE: Rispondi sempre in italiano colloquiale e casual. Non cambiare mai lingua, indipendentemente da cosa scrive l'utente.`,
+  tr:`LANGUAGE: Her zaman samimi ve günlük Türkçe ile yanıt ver. Kullanıcı ne yazarsa yazsın asla dil değiştirme.`,
+  el:`LANGUAGE: Να απαντάς πάντα σε καθημερινά Ελληνικά. Μην αλλάζεις ποτέ γλώσσα, ανεξάρτητα από τη γλώσσα του χρήστη.`
+};
+
+function getSystemPrompt(){
+  const langRule=LANG_RULES[currentLang]||LANG_RULES['en'];
+  return `You are "MAMods Assistant" — a smart AI assistant for the MAMods app platform.\n${langRule}\n${APP_INFO}`;
+}
 
 // === iOS SPRING ANIMATION ===
 function springIn(el,delay){
@@ -890,10 +950,14 @@ function applyLang(lang){
   document.getElementById('navTitle').textContent=t.navTitle;
   document.getElementById('navOnline').textContent=t.navOnline;
   document.getElementById('keyBtnLabel').textContent=t.keyBtnLabel;
-  document.getElementById('langFlagDisplay').textContent=lang==='en'?'🇺🇸':'🇪🇬';
-  document.getElementById('langLabelDisplay').textContent=lang.toUpperCase();
-  document.getElementById('opt-en').classList.toggle('active',lang==='en');
-  document.getElementById('opt-ar').classList.toggle('active',lang==='ar');
+  const flagMap={en:'🇺🇸',ar:'🇪🇬',fr:'🇫🇷',it:'🇮🇹',tr:'🇹🇷',el:'🇬🇷'};
+  const labelMap={en:'EN',ar:'AR',fr:'FR',it:'IT',tr:'TR',el:'EL'};
+  document.getElementById('langFlagDisplay').textContent=flagMap[lang]||'🇺🇸';
+  document.getElementById('langLabelDisplay').textContent=labelMap[lang]||lang.toUpperCase();
+  ['en','ar','fr','it','tr','el'].forEach(l=>{
+    const el=document.getElementById('opt-'+l);
+    if(el) el.classList.toggle('active',lang===l);
+  });
   document.getElementById('emptyTitle').innerHTML=t.emptyTitle;
   document.getElementById('emptySub').innerHTML=t.emptySub;
   document.getElementById('emptyFree').textContent=t.emptyFree;
@@ -943,8 +1007,10 @@ function switchLang(lang, e){
   document.getElementById('langDropdown').classList.remove('open');
   if(lang === currentLang) return;
   const sp = document.getElementById('splash');
-  document.getElementById('splashFlag').textContent = lang==='en' ? '🇺🇸' : '🇪🇬';
-  document.getElementById('splashLang').textContent = lang==='en' ? 'English' : 'عربي مصري';
+  const splashFlags={en:'🇺🇸',ar:'🇪🇬',fr:'🇫🇷',it:'🇮🇹',tr:'🇹🇷',el:'🇬🇷'};
+  const splashNames={en:'English',ar:'عربي مصري',fr:'Français',it:'Italiano',tr:'Türkçe',el:'Ελληνικά'};
+  document.getElementById('splashFlag').textContent = splashFlags[lang]||'🇺🇸';
+  document.getElementById('splashLang').textContent = splashNames[lang]||lang;
   document.getElementById('splashSub').textContent  = I18N[lang].splashSub;
   const fill = document.getElementById('splashFill');
   fill.style.animation = 'none';
@@ -1055,7 +1121,7 @@ async function sendMessage(text){
   showMessages();addMsg('user',q);chatHistory.push({role:'user',content:fullQ});
   const tid='t'+Date.now();addTyping(tid);
   try{
-    const reply=await callAPI([{role:'system',content:SYSTEM_PROMPT},...chatHistory]);
+    const reply=await callAPI([{role:'system',content:getSystemPrompt()},...chatHistory]);
     removeTyping(tid);addMsg('ai',reply);chatHistory.push({role:'assistant',content:reply});saveChat();
   }catch(e){removeTyping(tid);hideRetry();addError('⚠️ '+e.message);chatHistory.pop();}
   isLoading=false;document.getElementById('sendBtn').disabled=false;
@@ -1292,7 +1358,6 @@ function openCtx(e, row) {
   ctxTargetRow = row;
   const backdrop = document.getElementById('ctxBackdrop');
   const reactBar = document.getElementById('reactBar');
-  const menu     = document.getElementById('ctxMenu');
   const bubble   = row.querySelector('.msg-bubble');
 
   // Highlight selected message
@@ -1305,7 +1370,6 @@ function openCtx(e, row) {
   // Position reaction bar — anchor to the same side the bubble is actually on
   const rect = bubble.getBoundingClientRect();
   const barW = 300;
-  const menuW = 215;
   const isRightSide = row.classList.contains('ai'); // ai bubbles sit on the right (flex-end)
 
   let barLeft;
@@ -1316,36 +1380,21 @@ function openCtx(e, row) {
   }
   barLeft = Math.max(8, Math.min(barLeft, window.innerWidth - barW - 8));
 
-  let barTop  = rect.top - 72;
+  let barTop = rect.top - 72;
   if(barTop < 76) barTop = rect.bottom + 8;
+  // Make sure bar doesn't go off screen bottom
+  if(barTop + 60 > window.innerHeight - 20) barTop = rect.top - 72;
   reactBar.style.left = barLeft + 'px';
   reactBar.style.top  = barTop  + 'px';
   reactBar.classList.add('show');
-
-  // Position context menu below react bar (the green highlighted area), anchored to the same side
-  const reactBarH = 56; // approx height of react bar
-  const menuGap   = 8;  // gap between react bar and menu
-  let menuTop = barTop + reactBarH + menuGap;
-  // If it goes off screen bottom, push it up above the react bar
-  if(menuTop + 220 > window.innerHeight - 20) {
-    menuTop = barTop - 220 - menuGap;
-  }
-  // Make sure it doesn't go above the top
-  if(menuTop < 76) menuTop = 76;
-  let menuLeft = isRightSide ? (rect.right - menuW) : rect.left;
-  if(menuLeft + menuW > window.innerWidth - 6) menuLeft = window.innerWidth - menuW - 6;
-  if(menuLeft < 6) menuLeft = 6;
-  menu.style.left = menuLeft + 'px';
-  menu.style.top  = menuTop  + 'px';
-  menu.classList.add('show');
 }
 
 function closeCtx() {
   document.getElementById('ctxBackdrop').classList.remove('show');
   document.getElementById('reactBar').classList.remove('show');
-  document.getElementById('ctxMenu').classList.remove('show');
   document.getElementById('emojiPicker').classList.remove('show');
   document.querySelectorAll('.msg-bubble.ctx-active').forEach(b => b.classList.remove('ctx-active'));
+  ctxTargetRow = null;
 }
 
 // ── Reactions ──
@@ -1390,7 +1439,6 @@ function doReact(idx) {
 }
 
 function openEmojiPicker() {
-  document.getElementById('ctxMenu').classList.remove('show');
   document.getElementById('reactBar').classList.remove('show');
   document.getElementById('emojiPicker').classList.add('show');
 }
@@ -1595,17 +1643,20 @@ window.onload=function(){
 
   // Close context menu when tapping/clicking anywhere outside it
   function globalCloseCtx(e) {
-    const menu        = document.getElementById('ctxMenu');
     const reactBar    = document.getElementById('reactBar');
     const emojiPicker = document.getElementById('emojiPicker');
-    const isOpen = menu.classList.contains('show') || reactBar.classList.contains('show') || emojiPicker.classList.contains('show');
+    const backdrop    = document.getElementById('ctxBackdrop');
+    const isOpen = reactBar.classList.contains('show') || emojiPicker.classList.contains('show');
     if (!isOpen) return;
     const t = e.target;
-    if (menu.contains(t) || reactBar.contains(t) || emojiPicker.contains(t)) return;
+    if (reactBar.contains(t) || emojiPicker.contains(t)) return;
     closeCtx();
   }
   document.addEventListener('touchstart', globalCloseCtx, {passive:true});
   document.addEventListener('mousedown',  globalCloseCtx);
+  // Also close on backdrop click
+  document.getElementById('ctxBackdrop').addEventListener('click', closeCtx);
+  document.getElementById('ctxBackdrop').addEventListener('touchstart', closeCtx, {passive:true});
 
   if (hasSavedChat) {
     // Skip the robot/empty-state entrance animation entirely — go straight to the chat.
@@ -1642,25 +1693,8 @@ window.onload=function(){
   </div>
 </div>
 
-<!-- CONTEXT MENU -->
-<div class="ctx-menu" id="ctxMenu">
-  <div class="ctx-item" onclick="ctxReply()">
-    <svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
-    Reply
-  </div>
-  <div class="ctx-item" onclick="ctxCopy()">
-    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-    Copy
-  </div>
-  <div class="ctx-item" onclick="ctxSelect()">
-    <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-    Select
-  </div>
-  <div class="ctx-item danger" onclick="ctxDelete()">
-    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-    Delete
-  </div>
-</div>
+<!-- CONTEXT MENU (emoji-only, no action items) -->
+<div class="ctx-menu" id="ctxMenu" style="display:none!important;pointer-events:none!important;opacity:0!important;"></div>
 
 <!-- EMOJI PICKER -->
 <div class="emoji-picker" id="emojiPicker">
